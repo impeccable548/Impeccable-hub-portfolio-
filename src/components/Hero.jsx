@@ -1,366 +1,120 @@
-import React, { useState, useEffect } from 'react'
-import { motion, useInView } from 'framer-motion'
-import { Code, Rocket, Brain, Github, Linkedin, Twitter } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { ArrowDownRight, Github, Terminal } from 'lucide-react'
 import { useScroll } from '../hooks'
-import { storage } from '../lib/supabase'
+import { Stamp } from './NotebookUI'
 
 const Hero = () => {
-  const { scrollY } = useScroll()
-  const [typedText, setTypedText] = useState('')
-  const fullText = "Full Stack Developer | Web3 Enthusiast | Building the Future"
-  const aboutRef = React.useRef(null)
-  const aboutInView = useInView(aboutRef, { once: true, margin: "-100px" })
-  
-  const profilePhotoUrl = storage.getPublicUrl('uploads', 'profile/providence-dp.jpg')
-
-  // Typing animation
-  useEffect(() => {
-    let i = 0
-    const typing = setInterval(() => {
-      if (i < fullText.length) {
-        setTypedText(fullText.slice(0, i + 1))
-        i++
-      } else {
-        clearInterval(typing)
-      }
-    }, 50)
-    return () => clearInterval(typing)
-  }, [])
-
-  // Parallax effect
-  const parallaxY = scrollY * 0.3
-
-  // Floating cards data
-  const cards = [
-    { icon: Code, label: 'Tech Lover', delay: 0 },
-    { icon: Rocket, label: 'Web3 Builder', delay: 0.2 },
-    { icon: Brain, label: 'Problem Solver', delay: 0.4 }
-  ]
-
-  // Background floating elements
-  const floatingElements = Array.from({ length: 8 }, (_, i) => ({
-    id: i,
-    size: Math.random() * 60 + 40,
-    left: `${Math.random() * 100}%`,
-    top: `${Math.random() * 100}%`,
-    delay: i * 0.3
-  }))
+  const { scrollToElement } = useScroll()
 
   return (
-    <section className="min-h-screen flex flex-col items-center justify-center relative pt-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
-      {/* Background Gradient */}
-      <div className="absolute inset-0 bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100" />
-
-      {/* Floating Background Elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {floatingElements.map((el) => (
-          <motion.div
-            key={el.id}
-            initial={{ opacity: 0, scale: 0 }}
-            animate={{ 
-              opacity: [0.1, 0.3, 0.1],
-              scale: [1, 1.2, 1],
-              y: [0, -30, 0]
-            }}
-            transition={{
-              duration: 4,
-              delay: el.delay,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-            className="absolute bg-amber-300/20 rounded-full blur-xl"
-            style={{
-              width: el.size,
-              height: el.size,
-              left: el.left,
-              top: el.top
-            }}
+    <section
+      aria-labelledby="hero-heading"
+      className="pt-28 sm:pt-32 lg:pt-36 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8"
+    >
+      <div className="max-w-6xl mx-auto">
+        <div className="notebook-card rounded-xl p-6 sm:p-10 lg:p-12 relative overflow-hidden">
+          {/* Subtle notebook red margin line on larger screens */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:block absolute top-0 bottom-0 left-12 w-px bg-notebook-red/25"
           />
-        ))}
-      </div>
 
-      {/* Main Hero Content */}
-      <motion.div
-        style={{ transform: `translateY(${parallaxY}px)` }}
-        className="text-center z-10 max-w-5xl mx-auto w-full"
-      >
-        {/* Profile Photo */}
-        <motion.div
-          initial={{ scale: 0, rotate: -180 }}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={{ 
-            type: "spring",
-            stiffness: 260,
-            damping: 20,
-            delay: 0.2
-          }}
-          className="mb-8 flex justify-center"
-        >
-          <motion.div
-            animate={{ 
-              y: [0, -20, 0],
-              rotate: [0, 5, -5, 0]
-            }}
-            transition={{
-              duration: 4,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-            className="relative"
-          >
-            <img 
-              src={profilePhotoUrl}
-              alt="Providence"
-              className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 rounded-full border-8 border-amber-700 shadow-2xl object-cover"
-              onError={(e) => {
-                e.target.style.display = 'none'
-              }}
-            />
-            {/* Glow effect */}
-            <div className="absolute inset-0 rounded-full bg-amber-400/30 blur-2xl animate-pulse" />
-          </motion.div>
-        </motion.div>
-
-        {/* Main Heading */}
-        <motion.h1
-          initial={{ opacity: 0, y: 50 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-amber-900 mb-6 comic-font"
-        >
-          <motion.span
-            animate={{ 
-              scale: [1, 1.05, 1],
-            }}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-          >
-            Hi, I'm Providence 👋
-          </motion.span>
-        </motion.h1>
-
-        {/* Typing Animation */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="text-xl sm:text-2xl md:text-3xl text-amber-800 mb-12 h-20 flex items-center justify-center"
-        >
-          <span className="font-semibold">
-            {typedText}
-            <motion.span
-              animate={{ opacity: [1, 0, 1] }}
-              transition={{ duration: 0.8, repeat: Infinity }}
-              className="text-amber-600"
-            >
-              |
-            </motion.span>
-          </span>
-        </motion.div>
-
-        {/* Feature Cards */}
-        <div className="flex flex-wrap gap-4 sm:gap-6 justify-center mb-12">
-          {cards.map((card, index) => (
+          <div className="lg:pl-10 grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* Left / Primary Positioning */}
             <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 50 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ 
-                duration: 0.5, 
-                delay: 0.8 + card.delay 
-              }}
-              whileHover={{ 
-                scale: 1.1,
-                rotate: [0, -5, 5, 0],
-                transition: { duration: 0.3 }
-              }}
-              className="bg-white p-4 sm:p-6 rounded-xl shadow-lg border-2 border-amber-600 cursor-pointer"
+              transition={{ duration: 0.4 }}
+              className="lg:col-span-8"
             >
-              <motion.div
-                animate={{ 
-                  y: [0, -10, 0],
-                  rotate: [0, 10, -10, 0]
-                }}
-                transition={{
-                  duration: 3,
-                  repeat: Infinity,
-                  delay: card.delay,
-                  ease: "easeInOut"
-                }}
+              <div className="flex flex-wrap items-center gap-3 mb-5">
+                <Stamp colorClass="text-amber-800 border-amber-800 bg-paper-tint">
+                  SOFTWARE BUILDER
+                </Stamp>
+                <span className="mono-label text-xs text-ink-faint">
+                  NOTEBOOK // PROVIDENCE (IMPECCABLE)
+                </span>
+              </div>
+
+              <h1
+                id="hero-heading"
+                className="heading-font text-3xl sm:text-5xl lg:text-[3.35rem] font-bold text-ink leading-[1.08] tracking-tight"
               >
-                <card.icon className="w-8 h-8 sm:w-10 sm:h-10 text-amber-700 mx-auto mb-2" />
-              </motion.div>
-              <p className="font-semibold text-amber-900 text-sm sm:text-base">
-                {card.label}
+                I build software from messy problems to working products.
+              </h1>
+
+              <p className="mt-5 mono-label text-sm sm:text-base text-amber-900 font-medium">
+                Full-stack development · AI · systems · experimentation
               </p>
+
+              <p className="mt-4 text-base sm:text-lg text-ink-muted max-w-2xl leading-relaxed">
+                Focused on turning ambiguous ideas into structured interfaces, reliable APIs, and
+                practical tools—grounded in understanding how every layer works under the hood.
+              </p>
+
+              {/* CTAs */}
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <button
+                  type="button"
+                  onClick={() => scrollToElement('work')}
+                  className="bg-ink hover:bg-amber-900 text-paper px-6 py-3 rounded-lg font-semibold text-sm sm:text-base inline-flex items-center gap-2 border-2 border-ink shadow-notebook-sm transition-colors"
+                >
+                  <span>Explore Work</span>
+                  <ArrowDownRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+
+                <a
+                  href="https://github.com/impeccable548"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-paper-tint hover:bg-amber-200 text-ink px-5 py-3 rounded-lg font-semibold text-sm sm:text-base inline-flex items-center gap-2 border-2 border-ink shadow-notebook-sm transition-colors"
+                >
+                  <Github className="w-4 h-4" aria-hidden="true" />
+                  <span>GitHub</span>
+                </a>
+              </div>
             </motion.div>
-          ))}
+
+            {/* Right / Field Log Annotation Block */}
+            <motion.aside
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.1 }}
+              aria-label="Engineering notebook summary"
+              className="lg:col-span-4 bg-paper-soft border-2 border-ink rounded-lg p-5 notebook-lined"
+            >
+              <div className="flex items-center justify-between border-b border-ink/20 pb-2.5 mb-3">
+                <span className="mono-label text-xs font-bold text-ink flex items-center gap-1.5">
+                  <Terminal className="w-3.5 h-3.5 text-amber-800" aria-hidden="true" />
+                  FIELD_LOG.md
+                </span>
+                <span className="mono-label text-[11px] text-ink-faint">REV 2.0</span>
+              </div>
+
+              <dl className="space-y-3 text-xs sm:text-sm">
+                <div>
+                  <dt className="mono-label text-[11px] text-ink-faint uppercase">Approach</dt>
+                  <dd className="text-ink font-medium mt-0.5">
+                    Problem → Model → Architecture → Build → Test → Iterate
+                  </dd>
+                </div>
+                <div>
+                  <dt className="mono-label text-[11px] text-ink-faint uppercase">Core Stack</dt>
+                  <dd className="text-ink font-medium mt-0.5">
+                    React, Python (Flask/Django), Supabase, PostgreSQL
+                  </dd>
+                </div>
+                <div>
+                  <dt className="mono-label text-[11px] text-ink-faint uppercase">Base</dt>
+                  <dd className="text-ink font-medium mt-0.5">
+                    Benin City · Available remotely
+                  </dd>
+                </div>
+              </dl>
+            </motion.aside>
+          </div>
         </div>
-
-        {/* Social Links */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 1.4 }}
-          className="flex gap-4 justify-center"
-        >
-          {[
-            { icon: Github, href: 'https://github.com/impeccable548', label: 'GitHub' },
-            { icon: Linkedin, href: 'https://linkedin.com/in/yourusername', label: 'LinkedIn' },
-            { icon: Twitter, href: 'https://x.com/impeccable_477', label: 'X (Twitter)' }
-          ].map((social, index) => (
-            <motion.a
-              key={index}
-              href={social.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={{ scale: 1.2, rotate: 360 }}
-              whileTap={{ scale: 0.9 }}
-              transition={{ duration: 0.3 }}
-              className="bg-amber-700 hover:bg-amber-800 text-white p-3 sm:p-4 rounded-full shadow-lg transition-colors"
-              aria-label={social.label}
-            >
-              <social.icon className="w-5 h-5 sm:w-6 sm:h-6" />
-            </motion.a>
-          ))}
-        </motion.div>
-
-        {/* Scroll Indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 1.6 }}
-          className="mt-12 sm:mt-16"
-        >
-          <motion.div
-            animate={{ y: [0, 10, 0] }}
-            transition={{
-              duration: 1.5,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-            className="text-amber-700"
-          >
-            <div className="w-6 h-10 border-2 border-amber-700 rounded-full mx-auto flex justify-center p-1">
-              <motion.div
-                animate={{ y: [0, 12, 0] }}
-                transition={{
-                  duration: 1.5,
-                  repeat: Infinity,
-                  ease: "easeInOut"
-                }}
-                className="w-1 h-3 bg-amber-700 rounded-full"
-              />
-            </div>
-          </motion.div>
-        </motion.div>
-      </motion.div>
-
-      {/* About Me Section - Now positioned right below hero */}
-      <motion.div
-        ref={aboutRef}
-        initial={{ opacity: 0, y: 50 }}
-        animate={aboutInView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-        className="relative z-10 max-w-4xl mx-auto mt-16 sm:mt-20 px-4"
-      >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={aboutInView ? { opacity: 1, scale: 1 } : {}}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="bg-white/90 backdrop-blur-md rounded-3xl shadow-2xl p-6 sm:p-8 lg:p-10 border-4 border-amber-700"
-        >
-          {/* About Me Header */}
-          <motion.h3
-            initial={{ opacity: 0, x: -50 }}
-            animate={aboutInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="text-2xl sm:text-3xl md:text-4xl font-bold text-amber-900 mb-4 sm:mb-6 comic-font flex items-center gap-2 sm:gap-3"
-          >
-            <span className="text-3xl sm:text-4xl">👨‍💻</span>
-            About Me
-          </motion.h3>
-
-          {/* About Me Content */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={aboutInView ? { opacity: 1 } : {}}
-            transition={{ duration: 0.8, delay: 0.5 }}
-            className="space-y-3 sm:space-y-4 text-gray-700 text-sm sm:text-base lg:text-lg leading-relaxed"
-          >
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={aboutInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.6 }}
-            >
-              I'm a passionate <strong className="text-amber-800">Full Stack Developer</strong> and <strong className="text-amber-800">Web3 enthusiast</strong> currently studying Computer Science at the University of Benin. I specialize in building modern, scalable applications that solve real-world problems.
-            </motion.p>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={aboutInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.7 }}
-            >
-              With experience working on <strong className="text-amber-800">4+ startup projects</strong> and <strong className="text-amber-800">SaaS applications</strong>, I've helped clients bring their visions to life through clean code and innovative solutions. My expertise spans both traditional web development and cutting-edge blockchain technologies.
-            </motion.p>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={aboutInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.8 }}
-            >
-              I love working with technologies like <strong className="text-amber-800">React, Django, Flask, and Solidity</strong> to create seamless user experiences and robust backend systems. Whether it's a DeFi platform, NFT marketplace, or enterprise SaaS solution, I'm always excited to tackle new challenges!
-            </motion.p>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={aboutInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.9 }}
-              className="text-amber-800 font-semibold italic text-base sm:text-lg"
-            >
-              "Building the future, one line of code at a time." 💻✨
-            </motion.p>
-          </motion.div>
-
-          {/* Stats Row */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={aboutInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 1 }}
-            className="grid grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-6 sm:pt-8 border-t-2 border-amber-300"
-          >
-            {[
-              { number: "4+", label: "Startups" },
-              { number: "10+", label: "Projects" },
-              { number: "100%", label: "Dedication" }
-            ].map((stat, index) => (
-              <motion.div
-                key={index}
-                initial={{ scale: 0 }}
-                animate={aboutInView ? { scale: 1 } : {}}
-                transition={{ 
-                  duration: 0.5, 
-                  delay: 1.1 + (index * 0.1),
-                  type: "spring",
-                  stiffness: 200
-                }}
-                whileHover={{ scale: 1.1 }}
-                className="text-center"
-              >
-                <p className="text-xl sm:text-2xl md:text-3xl font-bold text-amber-900 comic-font">
-                  {stat.number}
-                </p>
-                <p className="text-xs sm:text-sm md:text-base text-gray-600 font-semibold">
-                  {stat.label}
-                </p>
-              </motion.div>
-            ))}
-          </motion.div>
-        </motion.div>
-      </motion.div>
+      </div>
     </section>
   )
 }

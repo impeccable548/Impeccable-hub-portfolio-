@@ -1,31 +1,67 @@
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { 
-  Lock, LogOut, Plus, Edit, Trash2, X, Upload, 
-  Image as ImageIcon, Save, Loader, Eye, EyeOff,
-  Mail, MessageSquare, ExternalLink
+import {
+  Lock,
+  LogOut,
+  Plus,
+  Edit,
+  Trash2,
+  X,
+  Upload,
+  Image as ImageIcon,
+  Save,
+  Loader,
+  Eye,
+  EyeOff,
+  Mail,
+  MessageCircle,
+  ExternalLink,
 } from 'lucide-react'
 import { useAdmin, useProjects, useSkills, useContact } from '../hooks'
+import { TOOLBOX_CATEGORY_ORDER } from '../hooks/useSkills'
 import { storage } from '../lib/supabase'
 import toast from 'react-hot-toast'
 
+const EMPTY_PROJECT_FORM = {
+  title: '',
+  description: '',
+  tech_stack: '',
+  link: '',
+  github_url: '',
+  category: 'selected',
+  status: 'Built',
+  featured: false,
+  year: new Date().getFullYear().toString(),
+  problem: '',
+  approach: '',
+  architecture: '',
+  image_url: '',
+}
+
+const EMPTY_SKILL_FORM = {
+  name: '',
+  category: 'application',
+  level: 5,
+  icon_url: '',
+}
+
 const AdminPanel = ({ isOpen, onClose }) => {
   const { isAdmin, login, logout, loading: authLoading } = useAdmin()
-  const { 
-    projects, 
-    addProject, 
-    updateProject, 
-    deleteProject, 
-    uploadProjectImage 
+  const {
+    projects,
+    addProject,
+    updateProject,
+    deleteProject,
+    uploadProjectImage,
   } = useProjects()
-  const { 
-    skills, 
-    addSkill, 
-    updateSkill, 
-    deleteSkill, 
-    uploadSkillIcon 
+  const {
+    skills,
+    addSkill,
+    updateSkill,
+    deleteSkill,
+    uploadSkillIcon,
   } = useSkills()
-  const { messages, fetchMessages } = useContact()
+  const { messages, fetchMessages, deleteMessage } = useContact()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -34,12 +70,11 @@ const AdminPanel = ({ isOpen, onClose }) => {
   const [editingItem, setEditingItem] = useState(null)
   const [showAddForm, setShowAddForm] = useState(false)
 
-  // Fetch messages when admin panel opens and user is admin
   useEffect(() => {
     if (isOpen && isAdmin) {
       fetchMessages()
     }
-  }, [isOpen, isAdmin])
+  }, [isOpen, isAdmin, fetchMessages])
 
   const handleLogin = async (e) => {
     e.preventDefault()
@@ -67,50 +102,54 @@ const AdminPanel = ({ isOpen, onClose }) => {
         className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto"
       >
         <motion.div
-          initial={{ scale: 0.9, y: 50 }}
+          initial={{ scale: 0.96, y: 20 }}
           animate={{ scale: 1, y: 0 }}
-          exit={{ scale: 0.9, y: 50 }}
+          exit={{ scale: 0.96, y: 20 }}
           onClick={(e) => e.stopPropagation()}
-          className="bg-amber-50 rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden border-4 border-purple-800 my-8"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Admin Dashboard"
+          className="bg-paper rounded-xl shadow-notebook-lg w-full max-w-6xl max-h-[90vh] overflow-hidden border-2 border-ink my-8"
         >
           {/* Header */}
-          <div className="bg-gradient-to-r from-purple-600 to-purple-800 p-4 sm:p-6 flex justify-between items-center">
+          <div className="bg-ink text-paper p-4 sm:p-6 flex justify-between items-center border-b-2 border-ink">
             <div className="flex items-center gap-3">
-              <Lock className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
+              <Lock className="w-6 h-6 text-amber-400" aria-hidden="true" />
               <div>
-                <h2 className="text-2xl sm:text-3xl font-bold text-white comic-font">
-                  Admin Dashboard
+                <h2 className="heading-font text-xl sm:text-2xl font-bold text-paper">
+                  Impeccable CMS
                 </h2>
                 {isAdmin && (
-                  <p className="text-purple-200 text-sm">Welcome back, Providence! 👋</p>
+                  <p className="mono-label text-xs text-amber-300">
+                    Authenticated · Providence
+                  </p>
                 )}
               </div>
             </div>
             <div className="flex items-center gap-2">
               {isAdmin && (
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                <button
+                  type="button"
                   onClick={handleLogout}
-                  className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-semibold flex items-center gap-2 text-sm sm:text-base"
+                  className="bg-red-700 hover:bg-red-800 text-white px-3.5 py-2 rounded-lg font-semibold flex items-center gap-2 text-xs sm:text-sm"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-4 h-4" aria-hidden="true" />
                   <span className="hidden sm:inline">Logout</span>
-                </motion.button>
+                </button>
               )}
-              <motion.button
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
+              <button
+                type="button"
                 onClick={onClose}
-                className="text-white hover:bg-purple-700 p-2 rounded-lg transition-colors"
+                aria-label="Close admin panel"
+                className="text-paper hover:bg-white/10 p-2 rounded-lg transition-colors"
               >
-                <X className="w-6 h-6" />
-              </motion.button>
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
             </div>
           </div>
 
           {/* Content */}
-          <div className="overflow-y-auto max-h-[calc(90vh-120px)]">
+          <div className="overflow-y-auto max-h-[calc(90vh-96px)]">
             {!isAdmin ? (
               <LoginForm
                 email={email}
@@ -129,6 +168,7 @@ const AdminPanel = ({ isOpen, onClose }) => {
                 projects={projects}
                 skills={skills}
                 messages={messages}
+                deleteMessage={deleteMessage}
                 addProject={addProject}
                 updateProject={updateProject}
                 deleteProject={deleteProject}
@@ -150,91 +190,85 @@ const AdminPanel = ({ isOpen, onClose }) => {
   )
 }
 
-// Login Form Component
-const LoginForm = ({ email, setEmail, password, setPassword, showPassword, setShowPassword, handleLogin, authLoading }) => (
-  <div className="p-6 sm:p-12 text-center max-w-md mx-auto">
-    <motion.div
-      initial={{ scale: 0 }}
-      animate={{ scale: 1 }}
-      transition={{ type: "spring", stiffness: 200 }}
-    >
-      <Lock className="w-16 h-16 sm:w-20 sm:h-20 text-purple-600 mx-auto mb-6" />
-    </motion.div>
-    
-    <h3 className="text-2xl sm:text-3xl font-bold text-purple-900 mb-4 comic-font">
-      Admin Login
-    </h3>
-    <p className="text-gray-600 mb-8">Enter your credentials to access the dashboard</p>
-    
-    <div className="space-y-4">
-      <div>
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email address"
-          className="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-600 focus:outline-none text-lg"
-          autoFocus
-        />
-      </div>
-      
+const LoginForm = ({
+  email,
+  setEmail,
+  password,
+  setPassword,
+  showPassword,
+  setShowPassword,
+  handleLogin,
+  authLoading,
+}) => (
+  <form onSubmit={handleLogin} className="p-6 sm:p-10 text-center max-w-md mx-auto">
+    <Lock className="w-12 h-12 text-amber-800 mx-auto mb-4" aria-hidden="true" />
+    <h3 className="heading-font text-2xl font-bold text-ink mb-2">Admin Login</h3>
+    <p className="text-sm text-ink-muted mb-6">
+      Sign in with your Supabase Auth credentials
+    </p>
+
+    <div className="space-y-4 text-left">
+      <input
+        type="email"
+        required
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        placeholder="Email address"
+        className="w-full px-4 py-2.5 bg-paper-card border-2 border-ink/40 focus:border-ink rounded-lg text-base"
+        autoFocus
+      />
+
       <div className="relative">
         <input
-          type={showPassword ? "text" : "password"}
+          type={showPassword ? 'text' : 'password'}
+          required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          onKeyPress={(e) => e.key === 'Enter' && handleLogin(e)}
           placeholder="Password"
-          className="w-full px-4 py-3 pr-12 border-2 border-purple-300 rounded-lg focus:border-purple-600 focus:outline-none text-lg"
+          className="w-full px-4 py-2.5 pr-12 bg-paper-card border-2 border-ink/40 focus:border-ink rounded-lg text-base"
         />
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+          aria-label={showPassword ? 'Hide password' : 'Show password'}
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-faint hover:text-ink"
         >
           {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
         </button>
       </div>
-      
-      <motion.button
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        onClick={handleLogin}
+
+      <button
+        type="submit"
         disabled={authLoading || !email || !password}
-        className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-purple-400 text-white py-3 rounded-lg font-bold text-lg flex items-center justify-center gap-2"
+        className="w-full bg-ink hover:bg-amber-900 disabled:bg-ink/50 text-paper py-3 rounded-lg font-bold text-base flex items-center justify-center gap-2"
       >
         {authLoading ? (
           <>
-            <Loader className="w-5 h-5 animate-spin" />
-            Signing in...
+            <Loader className="w-4 h-4 animate-spin" aria-hidden="true" />
+            <span>Signing in...</span>
           </>
         ) : (
           <>
-            <Lock className="w-5 h-5" />
-            Sign In
+            <Lock className="w-4 h-4" aria-hidden="true" />
+            <span>Sign In</span>
           </>
         )}
-      </motion.button>
+      </button>
     </div>
-    
-    <div className="mt-6 p-4 bg-purple-100 rounded-lg border-2 border-purple-300">
-      <p className="text-xs text-gray-600 mb-2">
-        🔒 <strong>Secure Supabase Authentication</strong>
-      </p>
-      <p className="text-xs text-gray-500">
-        Your credentials are verified through Supabase's secure authentication system.
-      </p>
-    </div>
-  </div>
+
+    <p className="mt-5 mono-label text-[11px] text-ink-faint">
+      Verified via Supabase Auth + VITE_ADMIN_UID
+    </p>
+  </form>
 )
 
-// Admin Content Component
 const AdminContent = ({
   activeTab,
   setActiveTab,
   projects,
   skills,
   messages,
+  deleteMessage,
   addProject,
   updateProject,
   deleteProject,
@@ -246,46 +280,43 @@ const AdminContent = ({
   editingItem,
   setEditingItem,
   showAddForm,
-  setShowAddForm
+  setShowAddForm,
 }) => {
   const tabs = [
     { id: 'projects', label: 'Projects', count: projects.length },
     { id: 'skills', label: 'Skills', count: skills.length },
     { id: 'messages', label: 'Messages', count: messages.length },
-    { id: 'settings', label: 'Settings', count: 0 }
+    { id: 'settings', label: 'Settings', count: 0 },
   ]
 
   return (
     <div className="p-4 sm:p-6">
-      {/* Tabs */}
-      <div className="flex flex-wrap gap-2 mb-6 border-b-2 border-purple-200 pb-4">
+      <div className="flex flex-wrap gap-2 mb-6 border-b-2 border-ink/15 pb-4">
         {tabs.map((tab) => (
-          <motion.button
+          <button
             key={tab.id}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+            type="button"
             onClick={() => {
               setActiveTab(tab.id)
               setShowAddForm(false)
               setEditingItem(null)
             }}
-            className={`px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-bold transition-all text-sm sm:text-base ${
+            className={`mono-label text-xs font-bold px-4 py-2.5 rounded-lg border-2 border-ink transition-colors ${
               activeTab === tab.id
-                ? 'bg-purple-600 text-white shadow-lg'
-                : 'bg-white text-purple-900 hover:bg-purple-100'
+                ? 'bg-ink text-paper'
+                : 'bg-paper-card text-ink hover:bg-paper-tint'
             }`}
           >
             {tab.label}
             {tab.count > 0 && (
-              <span className="ml-2 bg-white/20 px-2 py-1 rounded-full text-xs">
+              <span className="ml-2 px-1.5 py-0.5 rounded bg-amber-600 text-white text-[10px]">
                 {tab.count}
               </span>
             )}
-          </motion.button>
+          </button>
         ))}
       </div>
 
-      {/* Tab Content */}
       {activeTab === 'projects' && (
         <ProjectsTab
           projects={projects}
@@ -315,17 +346,14 @@ const AdminContent = ({
       )}
 
       {activeTab === 'messages' && (
-        <MessagesTab messages={messages} />
+        <MessagesTab messages={messages} deleteMessage={deleteMessage} />
       )}
 
-      {activeTab === 'settings' && (
-        <SettingsTab />
-      )}
+      {activeTab === 'settings' && <SettingsTab />}
     </div>
   )
 }
 
-// Projects Tab Component
 const ProjectsTab = ({
   projects,
   addProject,
@@ -335,16 +363,9 @@ const ProjectsTab = ({
   editingItem,
   setEditingItem,
   showAddForm,
-  setShowAddForm
+  setShowAddForm,
 }) => {
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    tech_stack: '',
-    link: '',
-    icon: '',
-    image_url: ''
-  })
+  const [formData, setFormData] = useState(EMPTY_PROJECT_FORM)
   const [uploading, setUploading] = useState(false)
 
   const handleImageUpload = async (e, projectId = null) => {
@@ -354,12 +375,13 @@ const ProjectsTab = ({
     setUploading(true)
     const { url } = await uploadProjectImage(file, projectId)
     if (url) {
-      setFormData({ ...formData, image_url: url })
+      setFormData((prev) => ({ ...prev, image_url: url }))
     }
     setUploading(false)
   }
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault()
     if (!formData.title || !formData.description) {
       toast.error('Please fill in title and description')
       return
@@ -368,41 +390,48 @@ const ProjectsTab = ({
     const projectData = {
       title: formData.title,
       description: formData.description,
-      tech_stack: formData.tech_stack ? formData.tech_stack.split(',').map(t => t.trim()).filter(Boolean) : [],
+      tech_stack: formData.tech_stack
+        ? formData.tech_stack.split(',').map((t) => t.trim()).filter(Boolean)
+        : [],
       link: formData.link || null,
-      image_url: formData.image_url || null
+      github_url: formData.github_url || null,
+      category: formData.category || 'selected',
+      status: formData.status || 'Built',
+      featured: Boolean(formData.featured),
+      year: formData.year || null,
+      problem: formData.problem || null,
+      approach: formData.approach || null,
+      architecture: formData.architecture || null,
+      image_url: formData.image_url || null,
     }
-
-    console.log('📦 Saving project:', projectData)
 
     if (editingItem) {
       await updateProject(editingItem.id, projectData)
       setEditingItem(null)
     } else {
-      const result = await addProject(projectData)
-      console.log('✅ Project saved:', result)
+      await addProject(projectData)
       setShowAddForm(false)
     }
 
-    setFormData({
-      title: '',
-      description: '',
-      tech_stack: '',
-      link: '',
-      icon: '',
-      image_url: ''
-    })
+    setFormData(EMPTY_PROJECT_FORM)
   }
 
   const handleEdit = (project) => {
     setEditingItem(project)
     setFormData({
-      title: project.title,
-      description: project.description,
-      tech_stack: project.tech_stack?.join(', ') || '',
+      title: project.title || '',
+      description: project.description || '',
+      tech_stack: Array.isArray(project.tech_stack) ? project.tech_stack.join(', ') : '',
       link: project.link || '',
-      icon: project.icon || '',
-      image_url: project.image_url || ''
+      github_url: project.github_url || '',
+      category: project.category || 'selected',
+      status: project.status || 'Built',
+      featured: Boolean(project.featured),
+      year: project.year || '',
+      problem: project.problem || '',
+      approach: project.approach || '',
+      architecture: project.architecture || '',
+      image_url: project.image_url || '',
     })
     setShowAddForm(true)
   }
@@ -415,187 +444,268 @@ const ProjectsTab = ({
 
   return (
     <div>
-      {/* Add Button */}
       {!showAddForm && (
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+        <button
+          type="button"
           onClick={() => setShowAddForm(true)}
-          className="mb-6 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-bold flex items-center gap-2 shadow-lg"
+          className="mb-6 bg-notebook-green hover:bg-emerald-800 text-white px-5 py-2.5 rounded-lg font-bold flex items-center gap-2 border-2 border-ink shadow-notebook-sm"
         >
-          <Plus className="w-5 h-5" />
+          <Plus className="w-4 h-4" aria-hidden="true" />
           Add New Project
-        </motion.button>
+        </button>
       )}
 
-      {/* Add/Edit Form */}
       {showAddForm && (
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white p-6 rounded-xl shadow-lg border-2 border-purple-300 mb-6"
+        <form
+          onSubmit={handleSubmit}
+          className="bg-paper-card p-5 sm:p-6 rounded-xl border-2 border-ink shadow-notebook-sm mb-6 space-y-4"
         >
-          <h4 className="text-xl font-bold text-purple-900 mb-4">
+          <h4 className="heading-font text-xl font-bold text-ink">
             {editingItem ? 'Edit Project' : 'Add New Project'}
           </h4>
-          
-          <div className="space-y-4">
+
+          <div className="grid sm:grid-cols-2 gap-4">
             <input
               type="text"
+              required
               placeholder="Project Title *"
               value={formData.title}
-              onChange={(e) => setFormData({...formData, title: e.target.value})}
-              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none"
+              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              className="w-full px-3.5 py-2 border-2 border-ink/30 rounded-lg focus:border-ink"
             />
-            
-            <textarea
-              placeholder="Description *"
-              value={formData.description}
-              onChange={(e) => setFormData({...formData, description: e.target.value})}
-              rows={3}
-              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none resize-none"
-            />
-            
             <input
               type="text"
-              placeholder="Tech Stack (comma separated) *"
-              value={formData.tech_stack}
-              onChange={(e) => setFormData({...formData, tech_stack: e.target.value})}
-              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none"
+              placeholder="Year (e.g. 2026)"
+              value={formData.year}
+              onChange={(e) => setFormData({ ...formData, year: e.target.value })}
+              className="w-full px-3.5 py-2 border-2 border-ink/30 rounded-lg focus:border-ink"
             />
-            
+          </div>
+
+          <textarea
+            required
+            placeholder="One-line Description *"
+            value={formData.description}
+            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+            rows={2}
+            className="w-full px-3.5 py-2 border-2 border-ink/30 rounded-lg focus:border-ink resize-none"
+          />
+
+          <div className="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block mono-label text-[11px] font-bold text-ink-muted mb-1">
+                CATEGORY
+              </label>
+              <select
+                value={formData.category}
+                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                className="w-full px-3 py-2 border-2 border-ink/30 rounded-lg bg-white"
+              >
+                <option value="selected">Selected Work</option>
+                <option value="lab">Lab / Experiment</option>
+              </select>
+            </div>
+            <div>
+              <label className="block mono-label text-[11px] font-bold text-ink-muted mb-1">
+                STATUS
+              </label>
+              <select
+                value={formData.status}
+                onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                className="w-full px-3 py-2 border-2 border-ink/30 rounded-lg bg-white"
+              >
+                <option value="Built">Built</option>
+                <option value="Active">Active</option>
+                <option value="Active Rebuild">Active Rebuild</option>
+                <option value="Experiment">Experiment</option>
+              </select>
+            </div>
+            <div className="flex items-end pb-2">
+              <label className="inline-flex items-center gap-2 cursor-pointer font-semibold text-sm text-ink">
+                <input
+                  type="checkbox"
+                  checked={formData.featured}
+                  onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
+                  className="w-4 h-4 accent-amber-700"
+                />
+                Featured Project
+              </label>
+            </div>
+          </div>
+
+          <textarea
+            placeholder="Problem / Question explored (optional)"
+            value={formData.problem}
+            onChange={(e) => setFormData({ ...formData, problem: e.target.value })}
+            rows={2}
+            className="w-full px-3.5 py-2 border-2 border-ink/30 rounded-lg focus:border-ink resize-none"
+          />
+
+          <textarea
+            placeholder="Build / Approach notes (optional)"
+            value={formData.approach}
+            onChange={(e) => setFormData({ ...formData, approach: e.target.value })}
+            rows={2}
+            className="w-full px-3.5 py-2 border-2 border-ink/30 rounded-lg focus:border-ink resize-none"
+          />
+
+          <input
+            type="text"
+            placeholder="Architecture flow (optional, e.g. Input → Parser → Report)"
+            value={formData.architecture}
+            onChange={(e) => setFormData({ ...formData, architecture: e.target.value })}
+            className="w-full px-3.5 py-2 border-2 border-ink/30 rounded-lg focus:border-ink"
+          />
+
+          <input
+            type="text"
+            placeholder="Tech Stack (comma separated)"
+            value={formData.tech_stack}
+            onChange={(e) => setFormData({ ...formData, tech_stack: e.target.value })}
+            className="w-full px-3.5 py-2 border-2 border-ink/30 rounded-lg focus:border-ink"
+          />
+
+          <div className="grid sm:grid-cols-2 gap-4">
             <input
               type="url"
               placeholder="Live Demo Link"
               value={formData.link}
-              onChange={(e) => setFormData({...formData, link: e.target.value})}
-              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none"
+              onChange={(e) => setFormData({ ...formData, link: e.target.value })}
+              className="w-full px-3.5 py-2 border-2 border-ink/30 rounded-lg focus:border-ink"
             />
-            
             <input
-              type="text"
-              placeholder="Icon Emoji (e.g., 🚀)"
-              value={formData.icon}
-              onChange={(e) => setFormData({...formData, icon: e.target.value})}
-              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none"
+              type="url"
+              placeholder="GitHub Repository URL"
+              value={formData.github_url}
+              onChange={(e) => setFormData({ ...formData, github_url: e.target.value })}
+              className="w-full px-3.5 py-2 border-2 border-ink/30 rounded-lg focus:border-ink"
             />
-            
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Project Image
-              </label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageUpload}
-                className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none"
-              />
-              {uploading && <p className="text-sm text-purple-600 mt-2">Uploading...</p>}
-              {formData.image_url && (
-                <img src={formData.image_url} alt="Preview" className="mt-2 h-32 rounded-lg" />
-              )}
-            </div>
-            
-            <div className="flex gap-3">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={handleSubmit}
-                disabled={!formData.title || !formData.description}
-                className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-400 text-white py-2 rounded-lg font-bold flex items-center justify-center gap-2"
-              >
-                <Save className="w-4 h-4" />
-                {editingItem ? 'Update' : 'Add'} Project
-              </motion.button>
-              
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => {
-                  setShowAddForm(false)
-                  setEditingItem(null)
-                  setFormData({
-                    title: '',
-                    description: '',
-                    tech_stack: '',
-                    link: '',
-                    icon: '',
-                    image_url: ''
-                  })
-                }}
-                className="px-6 bg-gray-400 hover:bg-gray-500 text-white py-2 rounded-lg font-bold"
-              >
-                Cancel
-              </motion.button>
-            </div>
           </div>
-        </motion.div>
+
+          <div>
+            <label className="block mono-label text-[11px] font-bold text-ink-muted mb-1.5">
+              PROJECT IMAGE
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleImageUpload}
+              className="w-full px-3 py-2 border-2 border-ink/30 rounded-lg"
+            />
+            {uploading && <p className="text-xs text-amber-800 mt-1">Uploading...</p>}
+            {formData.image_url && (
+              <img src={formData.image_url} alt="Preview" className="mt-2 h-28 rounded-lg border border-ink/30" />
+            )}
+          </div>
+
+          <div className="flex gap-3">
+            <button
+              type="submit"
+              disabled={!formData.title || !formData.description}
+              className="flex-1 bg-ink hover:bg-amber-900 disabled:bg-gray-400 text-paper py-2.5 rounded-lg font-bold flex items-center justify-center gap-2"
+            >
+              <Save className="w-4 h-4" aria-hidden="true" />
+              {editingItem ? 'Update' : 'Add'} Project
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowAddForm(false)
+                setEditingItem(null)
+                setFormData(EMPTY_PROJECT_FORM)
+              }}
+              className="px-6 bg-gray-300 hover:bg-gray-400 text-ink py-2.5 rounded-lg font-bold"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
       )}
 
-      {/* Projects List */}
       <div className="grid sm:grid-cols-2 gap-4">
         {projects.map((project) => (
-          <motion.div
+          <div
             key={project.id}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-white p-4 rounded-xl shadow-lg border-2 border-gray-200 hover:border-purple-400 transition-colors"
+            className="bg-paper-card p-4 rounded-xl border-2 border-ink/30 flex flex-col justify-between"
           >
-            {project.image_url && (
-              <img src={project.image_url} alt={project.title} className="w-full h-32 object-cover rounded-lg mb-3" />
-            )}
-            <div className="flex items-start justify-between mb-2">
-              <h5 className="font-bold text-lg text-gray-800 flex-1">{project.title}</h5>
-              {project.icon && <span className="text-2xl ml-2">{project.icon}</span>}
+            <div>
+              {project.image_url && (
+                <img
+                  src={project.image_url}
+                  alt={project.title}
+                  className="w-full h-32 object-cover rounded-lg mb-3 border border-ink/20"
+                />
+              )}
+              <div className="flex items-start justify-between gap-2 mb-1">
+                <h5 className="heading-font font-bold text-lg text-ink">{project.title}</h5>
+                <span className="mono-label text-[10px] px-2 py-0.5 bg-paper-tint border border-ink/30 rounded">
+                  {project.category} · {project.status}
+                </span>
+              </div>
+              <p className="text-sm text-ink-muted mb-2 line-clamp-2">{project.description}</p>
+              <div className="flex flex-wrap gap-3 mb-2">
+                {project.link && (
+                  <a
+                    href={project.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mono-label text-xs text-amber-800 hover:underline inline-flex items-center gap-1"
+                  >
+                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                    Live
+                  </a>
+                )}
+                {project.github_url && (
+                  <a
+                    href={project.github_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mono-label text-xs text-ink hover:underline inline-flex items-center gap-1"
+                  >
+                    Source
+                  </a>
+                )}
+              </div>
             </div>
-            <p className="text-sm text-gray-600 mb-2 line-clamp-2">{project.description}</p>
-            {project.link && (
-              <a href={project.link} target="_blank" rel="noopener noreferrer" className="text-xs text-purple-600 hover:underline flex items-center gap-1 mb-2">
-                <ExternalLink className="w-3 h-3" />
-                View Live
-              </a>
-            )}
-            <div className="flex gap-2 mt-3">
+
+            <div className="flex gap-2 mt-3 pt-2 border-t border-ink/10">
               <button
+                type="button"
                 onClick={() => handleEdit(project)}
-                className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-1 px-3 rounded text-sm font-semibold flex items-center justify-center gap-1"
+                className="flex-1 bg-amber-700 hover:bg-amber-800 text-white py-1.5 px-3 rounded text-xs font-semibold flex items-center justify-center gap-1"
               >
-                <Edit className="w-3 h-3" />
+                <Edit className="w-3 h-3" aria-hidden="true" />
                 Edit
               </button>
               <button
+                type="button"
                 onClick={() => handleDelete(project)}
-                className="flex-1 bg-red-500 hover:bg-red-600 text-white py-1 px-3 rounded text-sm font-semibold flex items-center justify-center gap-1"
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white py-1.5 px-3 rounded text-xs font-semibold flex items-center justify-center gap-1"
               >
-                <Trash2 className="w-3 h-3" />
+                <Trash2 className="w-3 h-3" aria-hidden="true" />
                 Delete
               </button>
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
     </div>
   )
-
 }
 
-// Skills Tab (Similar structure, condensed for space)
-const SkillsTab = ({ 
-  skills, 
-  addSkill, 
-  updateSkill, 
-  deleteSkill, 
-  uploadSkillIcon, 
-  editingItem, 
-  setEditingItem, 
-  showAddForm, 
-  setShowAddForm 
+const SkillsTab = ({
+  skills,
+  addSkill,
+  updateSkill,
+  deleteSkill,
+  uploadSkillIcon,
+  editingItem,
+  setEditingItem,
+  showAddForm,
+  setShowAddForm,
 }) => {
-  const [formData, setFormData] = useState({
-    name: '',
-    level: 5,
-    icon_url: ''
-  })
+  const [formData, setFormData] = useState(EMPTY_SKILL_FORM)
   const [uploading, setUploading] = useState(false)
 
   const handleIconUpload = async (e) => {
@@ -603,19 +713,22 @@ const SkillsTab = ({
     if (!file) return
 
     setUploading(true)
-    const { url } = await uploadSkillIcon(file, formData.name)
+    const { url } = await uploadSkillIcon(file, formData.name || 'skill')
     if (url) {
-      setFormData({ ...formData, icon_url: url })
+      setFormData((prev) => ({ ...prev, icon_url: url }))
     }
     setUploading(false)
   }
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (!formData.name) return
+
     const skillData = {
       name: formData.name,
-      level: parseInt(formData.level),
-      icon_url: formData.icon_url || null
-      // Color will be auto-assigned if not provided!
+      category: formData.category,
+      level: parseInt(formData.level, 10) || 5,
+      icon_url: formData.icon_url || null,
     }
 
     if (editingItem) {
@@ -626,19 +739,16 @@ const SkillsTab = ({
       setShowAddForm(false)
     }
 
-    setFormData({
-      name: '',
-      level: 5,
-      icon_url: ''
-    })
+    setFormData(EMPTY_SKILL_FORM)
   }
 
   const handleEdit = (skill) => {
     setEditingItem(skill)
     setFormData({
-      name: skill.name,
-      level: skill.level,
-      icon_url: skill.icon_url || ''
+      name: skill.name || '',
+      category: skill.category || 'application',
+      level: skill.level || 5,
+      icon_url: skill.icon_url || '',
     })
     setShowAddForm(true)
   }
@@ -651,194 +761,180 @@ const SkillsTab = ({
 
   return (
     <div>
-      {/* Add Button */}
       {!showAddForm && (
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+        <button
+          type="button"
           onClick={() => setShowAddForm(true)}
-          className="mb-6 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-bold flex items-center gap-2 shadow-lg"
+          className="mb-6 bg-notebook-green hover:bg-emerald-800 text-white px-5 py-2.5 rounded-lg font-bold flex items-center gap-2 border-2 border-ink shadow-notebook-sm"
         >
-          <Plus className="w-5 h-5" />
+          <Plus className="w-4 h-4" aria-hidden="true" />
           Add New Skill
-        </motion.button>
+        </button>
       )}
 
-      {/* Add/Edit Form */}
       {showAddForm && (
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white p-6 rounded-xl shadow-lg border-2 border-purple-300 mb-6"
+        <form
+          onSubmit={handleSubmit}
+          className="bg-paper-card p-5 sm:p-6 rounded-xl border-2 border-ink shadow-notebook-sm mb-6 space-y-4"
         >
-          <h4 className="text-xl font-bold text-purple-900 mb-4">
+          <h4 className="heading-font text-xl font-bold text-ink">
             {editingItem ? 'Edit Skill' : 'Add New Skill'}
           </h4>
-          
-          <div className="space-y-4">
+
+          <div className="grid sm:grid-cols-2 gap-4">
             <input
               type="text"
-              placeholder="Skill Name *"
+              required
+              placeholder="Technology Name *"
               value={formData.name}
-              onChange={(e) => setFormData({...formData, name: e.target.value})}
-              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none"
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              className="w-full px-3.5 py-2 border-2 border-ink/30 rounded-lg focus:border-ink"
             />
-            
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Skill Level (1-10): {formData.level}
-              </label>
-              <input
-                type="range"
-                min="1"
-                max="10"
-                value={formData.level}
-                onChange={(e) => setFormData({...formData, level: e.target.value})}
-                className="w-full"
-              />
-              <div className="flex justify-between text-xs text-gray-500 mt-1">
-                <span>Beginner</span>
-                <span>Intermediate</span>
-                <span>Expert</span>
-              </div>
-            </div>
-            
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Custom Icon (Optional)
-              </label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleIconUpload}
-                className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none"
-              />
-              {uploading && <p className="text-sm text-purple-600 mt-2">Uploading...</p>}
-              {formData.icon_url && (
-                <img src={formData.icon_url} alt="Preview" className="mt-2 h-16 w-16 rounded-lg object-contain" />
-              )}
-            </div>
-            
-            <div className="flex gap-3">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={handleSubmit}
-                disabled={!formData.name}
-                className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-400 text-white py-2 rounded-lg font-bold flex items-center justify-center gap-2"
-              >
-                <Save className="w-4 h-4" />
-                {editingItem ? 'Update' : 'Add'} Skill
-              </motion.button>
-              
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => {
-                  setShowAddForm(false)
-                  setEditingItem(null)
-                  setFormData({
-                    name: '',
-                    level: 5,
-                    icon_url: ''
-                  })
-                }}
-                className="px-6 bg-gray-400 hover:bg-gray-500 text-white py-2 rounded-lg font-bold"
-              >
-                Cancel
-              </motion.button>
-            </div>
+            <select
+              value={formData.category}
+              onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+              className="w-full px-3.5 py-2 border-2 border-ink/30 rounded-lg bg-white"
+            >
+              {TOOLBOX_CATEGORY_ORDER.map((cat) => (
+                <option key={cat.key} value={cat.key}>
+                  {cat.label}
+                </option>
+              ))}
+            </select>
           </div>
-        </motion.div>
+
+          <div>
+            <label className="block mono-label text-[11px] font-bold text-ink-muted mb-1">
+              CUSTOM ICON (OPTIONAL)
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleIconUpload}
+              className="w-full px-3 py-2 border-2 border-ink/30 rounded-lg"
+            />
+            {uploading && <p className="text-xs text-amber-800 mt-1">Uploading...</p>}
+            {formData.icon_url && (
+              <img src={formData.icon_url} alt="Preview" className="mt-2 h-14 w-14 rounded object-contain" />
+            )}
+          </div>
+
+          <div className="flex gap-3">
+            <button
+              type="submit"
+              disabled={!formData.name}
+              className="flex-1 bg-ink hover:bg-amber-900 disabled:bg-gray-400 text-paper py-2.5 rounded-lg font-bold flex items-center justify-center gap-2"
+            >
+              <Save className="w-4 h-4" aria-hidden="true" />
+              {editingItem ? 'Update' : 'Add'} Skill
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowAddForm(false)
+                setEditingItem(null)
+                setFormData(EMPTY_SKILL_FORM)
+              }}
+              className="px-6 bg-gray-300 hover:bg-gray-400 text-ink py-2.5 rounded-lg font-bold"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
       )}
 
-      {/* Skills List */}
-      <div className="grid sm:grid-cols-3 md:grid-cols-4 gap-4">
+      <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {skills.map((skill) => (
-          <motion.div
+          <div
             key={skill.id}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-white p-4 rounded-xl shadow-lg border-2 border-gray-200 hover:border-purple-400 transition-colors text-center"
+            className="bg-paper-card p-4 rounded-xl border-2 border-ink/30 flex flex-col justify-between"
           >
-            {skill.icon_url ? (
-              <img src={skill.icon_url} alt={skill.name} className="w-16 h-16 mx-auto mb-2 object-contain" />
-            ) : (
-              <div className="text-4xl mb-2">💻</div>
-            )}
-            <h5 className="font-bold text-lg text-gray-800 mb-1">{skill.name}</h5>
-            <div className="w-full bg-gray-200 rounded-full h-2 mb-2">
-              <div 
-                className="bg-purple-600 h-2 rounded-full"
-                style={{ width: `${(skill.level / 10) * 100}%` }}
-              />
+            <div className="text-center mb-3">
+              {skill.icon_url ? (
+                <img
+                  src={skill.icon_url}
+                  alt={skill.name}
+                  className="w-12 h-12 mx-auto mb-2 object-contain"
+                />
+              ) : null}
+              <h5 className="font-bold text-base text-ink">{skill.name}</h5>
+              {skill.category && (
+                <span className="mono-label text-[10px] uppercase text-amber-800">
+                  {skill.category}
+                </span>
+              )}
             </div>
-            <p className="text-xs text-gray-600 mb-3">Level {skill.level}/10</p>
+
             <div className="flex gap-2">
               <button
+                type="button"
                 onClick={() => handleEdit(skill)}
-                className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-1 px-2 rounded text-xs font-semibold flex items-center justify-center gap-1"
+                className="flex-1 bg-amber-700 hover:bg-amber-800 text-white py-1 px-2 rounded text-xs font-semibold flex items-center justify-center gap-1"
               >
-                <Edit className="w-3 h-3" />
+                <Edit className="w-3 h-3" aria-hidden="true" />
                 Edit
               </button>
               <button
+                type="button"
                 onClick={() => handleDelete(skill)}
-                className="flex-1 bg-red-500 hover:bg-red-600 text-white py-1 px-2 rounded text-xs font-semibold flex items-center justify-center gap-1"
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white py-1 px-2 rounded text-xs font-semibold flex items-center justify-center gap-1"
               >
-                <Trash2 className="w-3 h-3" />
+                <Trash2 className="w-3 h-3" aria-hidden="true" />
                 Delete
               </button>
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
     </div>
   )
 }
 
-// Messages Tab
-const MessagesTab = ({ messages }) => (
+const MessagesTab = ({ messages, deleteMessage }) => (
   <div className="space-y-4">
     {messages.length === 0 ? (
-      <p className="text-center text-gray-600 py-8">No messages yet</p>
+      <p className="text-center text-ink-muted py-8 mono-label text-sm">No messages yet</p>
     ) : (
       messages.map((msg) => (
-        <motion.div
+        <div
           key={msg.id}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white p-4 rounded-xl shadow-lg border-2 border-gray-200"
+          className="bg-paper-card p-4 rounded-xl border-2 border-ink/30"
         >
-          <div className="flex items-start justify-between mb-2">
-            <div className="flex-1">
-              <p className="font-bold text-gray-800">{msg.name}</p>
-              <a href={`mailto:${msg.email}`} className="text-sm text-purple-600 hover:underline">
+          <div className="flex items-start justify-between gap-3 mb-2">
+            <div>
+              <p className="font-bold text-ink">{msg.name}</p>
+              <a
+                href={`mailto:${msg.email}`}
+                className="text-sm text-amber-800 hover:underline"
+              >
                 {msg.email}
               </a>
             </div>
-            <p className="text-xs text-gray-500">
-              {new Date(msg.created_at).toLocaleDateString()}
-            </p>
+            <div className="flex items-center gap-3">
+              <span className="mono-label text-xs text-ink-faint">
+                {new Date(msg.created_at).toLocaleDateString()}
+              </span>
+              <button
+                type="button"
+                onClick={() => deleteMessage(msg.id)}
+                aria-label={`Delete message from ${msg.name}`}
+                className="text-red-600 hover:text-red-800 p-1"
+              >
+                <Trash2 className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
-          <p className="text-gray-700 text-sm">{msg.message}</p>
-        </motion.div>
+          <p className="text-sm text-ink-muted whitespace-pre-wrap">{msg.message}</p>
+        </div>
       ))
     )}
   </div>
 )
 
-// Settings Tab
 const SettingsTab = () => {
   const [profilePhoto, setProfilePhoto] = React.useState(null)
-  const [resumePDF, setResumePDF] = React.useState(null)
   const [uploadingPhoto, setUploadingPhoto] = React.useState(false)
   const [uploadingResume, setUploadingResume] = React.useState(false)
-  const [socialLinks, setSocialLinks] = useState({
-    github: 'impeccable548',
-    linkedin: '',
-    twitter: 'impeccable_477'
-  })
 
   const handleProfilePhotoUpload = async (e) => {
     const file = e.target.files[0]
@@ -848,10 +944,10 @@ const SettingsTab = () => {
     try {
       const { error } = await storage.uploadFile('uploads', 'profile/providence-dp.jpg', file)
       if (error) throw error
-      
-      toast.success('Profile photo updated! Refresh to see changes.')
+
+      toast.success('Profile photo updated!')
       setProfilePhoto(URL.createObjectURL(file))
-    } catch (error) {
+    } catch {
       toast.error('Failed to upload photo')
     } finally {
       setUploadingPhoto(false)
@@ -871,9 +967,9 @@ const SettingsTab = () => {
     try {
       const { error } = await storage.uploadFile('uploads', 'resume/providence-resume.pdf', file)
       if (error) throw error
-      
-      toast.success('Resume updated! Download button will work now.')
-    } catch (error) {
+
+      toast.success('Resume updated!')
+    } catch {
       toast.error('Failed to upload resume')
     } finally {
       setUploadingResume(false)
@@ -881,191 +977,71 @@ const SettingsTab = () => {
   }
 
   const currentProfileUrl = storage.getPublicUrl('uploads', 'profile/providence-dp.jpg')
-  const currentResumeUrl = storage.getPublicUrl('uploads', 'resume/Providence Igheleraro - Resume (2).pdf')
 
   return (
     <div className="space-y-6">
-      {/* Profile Photo Section */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-white p-6 rounded-xl shadow-lg border-2 border-purple-300"
-      >
-        <h3 className="text-xl font-bold text-purple-900 mb-4 flex items-center gap-2">
-          <ImageIcon className="w-5 h-5" />
-          Profile Photo
+      <div className="bg-paper-card p-6 rounded-xl border-2 border-ink/30">
+        <h3 className="heading-font text-lg font-bold text-ink mb-4 flex items-center gap-2">
+          <ImageIcon className="w-5 h-5" aria-hidden="true" />
+          Profile Photo (Fallback Storage)
         </h3>
-        
         <div className="flex flex-col md:flex-row items-center gap-6">
-          <div className="flex-shrink-0">
-            <img 
-              src={profilePhoto || currentProfileUrl}
-              alt="Profile"
-              className="w-32 h-32 rounded-full border-4 border-purple-600 object-cover"
-              onError={(e) => {
-                e.target.src = 'https://via.placeholder.com/150?text=No+Photo'
-              }}
-            />
-          </div>
-          
+          <img
+            src={profilePhoto || currentProfileUrl}
+            alt="Stored fallback avatar"
+            className="w-24 h-24 rounded-full border-2 border-ink object-cover"
+          />
           <div className="flex-1 w-full">
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Upload New Photo (JPG, PNG)
-            </label>
             <input
               type="file"
               accept="image/*"
               onChange={handleProfilePhotoUpload}
-              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none"
+              className="w-full px-3 py-2 border-2 border-ink/30 rounded-lg"
             />
-            {uploadingPhoto && (
-              <p className="text-sm text-purple-600 mt-2 flex items-center gap-2">
-                <Loader className="w-4 h-4 animate-spin" />
-                Uploading...
-              </p>
-            )}
-            <p className="text-xs text-gray-500 mt-2">
-              Current path: uploads/profile/providence-dp.jpg
+            {uploadingPhoto && <p className="text-xs text-amber-800 mt-1">Uploading...</p>}
+            <p className="mono-label text-xs text-ink-faint mt-2">
+              Path: uploads/profile/providence-dp.jpg (Primary avatar uses GitHub @impeccable548)
             </p>
           </div>
         </div>
-      </motion.div>
+      </div>
 
-      {/* Resume PDF Section */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        className="bg-white p-6 rounded-xl shadow-lg border-2 border-purple-300"
-      >
-        <h3 className="text-xl font-bold text-purple-900 mb-4 flex items-center gap-2">
-          <Upload className="w-5 h-5" />
+      <div className="bg-paper-card p-6 rounded-xl border-2 border-ink/30 space-y-3">
+        <h3 className="heading-font text-lg font-bold text-ink flex items-center gap-2">
+          <Upload className="w-5 h-5" aria-hidden="true" />
           Resume PDF
         </h3>
-        
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Upload Resume (PDF only)
-            </label>
-            <input
-              type="file"
-              accept="application/pdf"
-              onChange={handleResumeUpload}
-              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none"
-            />
-            {uploadingResume && (
-              <p className="text-sm text-purple-600 mt-2 flex items-center gap-2">
-                <Loader className="w-4 h-4 animate-spin" />
-                Uploading...
-              </p>
-            )}
-            <p className="text-xs text-gray-500 mt-2">
-              Current path: uploads/resume/providence-resume.pdf
-            </p>
-          </div>
+        <input
+          type="file"
+          accept="application/pdf"
+          onChange={handleResumeUpload}
+          className="w-full px-3 py-2 border-2 border-ink/30 rounded-lg"
+        />
+        {uploadingResume && <p className="text-xs text-amber-800">Uploading...</p>}
+        <p className="mono-label text-xs text-ink-faint">
+          Upload will be stored at uploads/resume/providence-resume.pdf (currently hidden from public portfolio until updated).
+        </p>
+      </div>
 
-          <a
-            href={currentResumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-800 font-semibold text-sm"
-          >
-            <ExternalLink className="w-4 h-4" />
-            Preview Current Resume
-          </a>
+      <div className="bg-paper-card p-6 rounded-xl border-2 border-ink/30 space-y-2 text-sm text-ink-muted">
+        <h3 className="heading-font text-lg font-bold text-ink mb-2">Contact Env Configuration</h3>
+        <div className="flex items-center gap-2">
+          <Mail className="w-4 h-4 text-amber-800" aria-hidden="true" />
+          <span>Public Email:</span>
+          <code className="bg-paper-soft px-2 py-0.5 rounded text-xs">
+            {import.meta.env.VITE_EMAIL && import.meta.env.VITE_EMAIL !== 'igheleraro2@gmail.com'
+              ? import.meta.env.VITE_EMAIL
+              : 'impeccable.devv@gmail.com'}
+          </code>
         </div>
-      </motion.div>
-
-      {/* Social Links Section */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="bg-white p-6 rounded-xl shadow-lg border-2 border-purple-300"
-      >
-        <h3 className="text-xl font-bold text-purple-900 mb-4">
-          Social Links (Edit in Code)
-        </h3>
-        
-        <div className="space-y-3 text-sm text-gray-700">
-          <div className="flex items-center gap-2">
-            <strong>GitHub:</strong> 
-            <code className="bg-gray-100 px-2 py-1 rounded">impeccable548</code>
-          </div>
-          <div className="flex items-center gap-2">
-            <strong>X (Twitter):</strong> 
-            <code className="bg-gray-100 px-2 py-1 rounded">impeccable_477</code>
-          </div>
-          <div className="flex items-center gap-2">
-            <strong>LinkedIn:</strong> 
-            <code className="bg-gray-100 px-2 py-1 rounded">Add your username</code>
-          </div>
-          
-          <p className="text-xs text-gray-500 mt-4 bg-amber-50 p-3 rounded border border-amber-200">
-            💡 To update social links, edit the code in:<br/>
-            <code className="text-xs">src/components/Hero.jsx</code> and <code className="text-xs">src/components/Footer.jsx</code>
-          </p>
+        <div className="flex items-center gap-2">
+          <MessageCircle className="w-4 h-4 text-notebook-green" aria-hidden="true" />
+          <span>VITE_WHATSAPP_NUMBER:</span>
+          <code className="bg-paper-soft px-2 py-0.5 rounded text-xs">
+            {import.meta.env.VITE_WHATSAPP_NUMBER || '2348069711972'}
+          </code>
         </div>
-      </motion.div>
-
-      {/* Contact Info Section */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-        className="bg-white p-6 rounded-xl shadow-lg border-2 border-purple-300"
-      >
-        <h3 className="text-xl font-bold text-purple-900 mb-4">
-          Contact Information
-        </h3>
-        
-        <div className="space-y-3 text-sm text-gray-700">
-          <div className="flex items-center gap-2">
-            <Mail className="w-4 h-4 text-purple-600" />
-            <strong>Email:</strong> 
-            <code className="bg-gray-100 px-2 py-1 rounded">igheleraro2@gmail.com</code>
-          </div>
-          <div className="flex items-center gap-2">
-            <MessageCircle className="w-4 h-4 text-green-600" />
-            <strong>WhatsApp:</strong> 
-            <code className="bg-gray-100 px-2 py-1 rounded">+234 806 971 1972</code>
-          </div>
-          
-          <p className="text-xs text-gray-500 mt-4 bg-amber-50 p-3 rounded border border-amber-200">
-            💡 These are set in Vercel Environment Variables:<br/>
-            <code className="text-xs">VITE_EMAIL</code> and <code className="text-xs">VITE_WHATSAPP_NUMBER</code>
-          </p>
-        </div>
-      </motion.div>
-
-      {/* Quick Stats */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-        className="bg-gradient-to-r from-purple-600 to-purple-800 text-white p-6 rounded-xl shadow-lg"
-      >
-        <h3 className="text-xl font-bold mb-4">🎉 Portfolio Status</h3>
-        <div className="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <p className="opacity-80">Profile Photo</p>
-            <p className="font-bold text-lg">✅ Ready</p>
-          </div>
-          <div>
-            <p className="opacity-80">Resume PDF</p>
-            <p className="font-bold text-lg">✅ Ready</p>
-          </div>
-          <div>
-            <p className="opacity-80">Contact Info</p>
-            <p className="font-bold text-lg">✅ Active</p>
-          </div>
-          <div>
-            <p className="opacity-80">Social Links</p>
-            <p className="font-bold text-lg">✅ Connected</p>
-          </div>
-        </div>
-      </motion.div>
+      </div>
     </div>
   )
 }

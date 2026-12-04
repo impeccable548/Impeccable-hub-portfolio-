@@ -1,4 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
+
+const NAVBAR_OFFSET = 76
 
 export const useScroll = () => {
   const [scrollY, setScrollY] = useState(0)
@@ -9,7 +11,6 @@ export const useScroll = () => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY
 
-      // Determine scroll direction
       if (currentScrollY > lastScrollY) {
         setScrollDirection('down')
       } else if (currentScrollY < lastScrollY) {
@@ -27,8 +28,7 @@ export const useScroll = () => {
     }
   }, [lastScrollY])
 
-  // Check if element is in viewport
-  const isInViewport = (elementId) => {
+  const isInViewport = useCallback((elementId) => {
     const element = document.getElementById(elementId)
     if (!element) return false
 
@@ -39,33 +39,49 @@ export const useScroll = () => {
       rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
       rect.right <= (window.innerWidth || document.documentElement.clientWidth)
     )
-  }
+  }, [])
 
-  // Smooth scroll to element
-  const scrollToElement = (elementId) => {
+  // Smooth scroll with fixed-navbar offset
+  const scrollToElement = useCallback((elementId) => {
     const element = document.getElementById(elementId)
-    if (element) {
-      element.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      })
-    }
-  }
+    if (!element) return
 
-  // Scroll to top
-  const scrollToTop = () => {
+    const top = Math.max(
+      0,
+      element.getBoundingClientRect().top + window.scrollY - NAVBAR_OFFSET
+    )
+
+    window.scrollTo({
+      top,
+      behavior: 'smooth',
+    })
+
+    try {
+      window.history.replaceState(null, '', `#${elementId}`)
+    } catch {
+      // ignore history errors in sandboxed iframes
+    }
+  }, [])
+
+  const scrollToTop = useCallback(() => {
     window.scrollTo({
       top: 0,
-      behavior: 'smooth'
+      behavior: 'smooth',
     })
-  }
+
+    try {
+      window.history.replaceState(null, '', window.location.pathname)
+    } catch {
+      // ignore
+    }
+  }, [])
 
   return {
     scrollY,
     scrollDirection,
     isInViewport,
     scrollToElement,
-    scrollToTop
+    scrollToTop,
   }
 }
 

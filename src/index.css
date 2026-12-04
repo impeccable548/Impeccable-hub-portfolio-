@@ -2,77 +2,142 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-paper: #fbf6ec;
+  --color-paper-soft: #f5ecd9;
+  --color-paper-card: #fffdf8;
+  --color-ink: #1c1917;
+  --color-ink-muted: #44403c;
+  --color-ink-faint: #78716c;
+  --color-brown: #78350f;
+  --color-amber: #d97706;
+  --color-amber-soft: #fef3c7;
+  --color-muted-red: #b91c1c;
+  --color-muted-green: #15803d;
+  --color-muted-blue: #1d4ed8;
+  --color-rule: rgba(120, 53, 15, 0.08);
+  --color-margin-line: rgba(185, 28, 28, 0.22);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #fef3c7;
+  background: var(--color-paper-soft);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #b45309;
-  border-radius: 5px;
+  background: var(--color-brown);
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #92400e;
+  background: #5c280b;
 }
 
-/* Smooth Scrolling */
-html {
-  scroll-behavior: smooth;
+/* Engineering Notebook Graph Paper Surface */
+.notebook-grid {
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(to right, var(--color-rule) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-rule) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
-/* Comic Font Class */
+/* Subtle horizontal notebook ruling for Lab / Note blocks */
+.notebook-lined {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 27px,
+    rgba(120, 53, 15, 0.07) 27px,
+    rgba(120, 53, 15, 0.07) 28px
+  );
+}
+
+/* Comic Accent Font (used sparingly for stamps / marks) */
 .comic-font {
   font-family: 'Bangers', cursive;
-  letter-spacing: 2px;
+  letter-spacing: 1.5px;
 }
 
-/* Custom Animations */
-.animate-float-delay-1 {
-  animation: float 3s ease-in-out 0.5s infinite;
+/* Editorial Display Headings */
+.heading-font {
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.025em;
 }
 
-.animate-float-delay-2 {
-  animation: float 3s ease-in-out 1s infinite;
+/* Technical Mono Labels */
+.mono-label {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  letter-spacing: 0.04em;
 }
 
-/* Loading Spinner */
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+/* Tactile Notebook Card */
+.notebook-card {
+  background-color: var(--color-paper-card);
+  border: 2px solid var(--color-ink);
+  box-shadow: 4px 4px 0px var(--color-ink);
+  transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-/* Gradient Text */
-.gradient-text {
-  background: linear-gradient(135deg, #b45309 0%, #f59e0b 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.notebook-card-interactive:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px var(--color-ink);
 }
 
-/* Card Hover Effect */
-.card-hover {
-  transition: all 0.3s ease;
+/* Stamp treatment */
+.notebook-stamp {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  border: 2px solid currentColor;
+  padding: 0.15rem 0.55rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
-.card-hover:hover {
-  transform: translateY(-10px);
-  box-shadow: 0 20px 40px rgba(180, 83, 9, 0.3);
-}
-
-/* Focus Styles */
-*:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+/* Accessible Focus Styles */
+:focus-visible {
+  outline: 3px solid var(--color-amber);
+  outline-offset: 2px;
 }
 
 /* Selection Color */
 ::selection {
-  background-color: #fbbf24;
-  color: #78350f;
+  background-color: #fde68a;
+  color: #1c1917;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

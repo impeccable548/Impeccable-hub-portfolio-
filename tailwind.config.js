@@ -7,6 +7,17 @@ export default {
   theme: {
     extend: {
       colors: {
+        paper: {
+          DEFAULT: '#fbf6ec',
+          soft: '#f5ecd9',
+          card: '#fffdf8',
+          tint: '#fef3c7',
+        },
+        ink: {
+          DEFAULT: '#1c1917',
+          muted: '#44403c',
+          faint: '#78716c',
+        },
         amber: {
           50: '#fffbeb',
           100: '#fef3c7',
@@ -18,40 +29,26 @@ export default {
           700: '#b45309',
           800: '#92400e',
           900: '#78350f',
-        }
+        },
+        notebook: {
+          red: '#b91c1c',
+          green: '#15803d',
+          blue: '#1d4ed8',
+          rule: '#e7dcc8',
+          margin: '#dc2626',
+        },
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
         comic: ['Bangers', 'cursive'],
       },
-      animation: {
-        'float': 'float 3s ease-in-out infinite',
-        'bounce-slow': 'bounce-slow 2s ease-in-out infinite',
-        'slide-in': 'slide-in 0.8s ease-out forwards',
-        'rotate-in': 'rotate-in 0.6s ease-out forwards',
-        'fade-in': 'fade-in 0.8s ease-out forwards',
-      },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-20px)' },
-        },
-        'bounce-slow': {
-          '0%, 100%': { transform: 'scale(1)' },
-          '50%': { transform: 'scale(1.05)' },
-        },
-        'slide-in': {
-          from: { transform: 'translateX(-100px)', opacity: '0' },
-          to: { transform: 'translateX(0)', opacity: '1' },
-        },
-        'rotate-in': {
-          from: { transform: 'rotate(-180deg) scale(0)', opacity: '0' },
-          to: { transform: 'rotate(0) scale(1)', opacity: '1' },
-        },
-        'fade-in': {
-          from: { opacity: '0', transform: 'translateY(30px)' },
-          to: { opacity: '1', transform: 'translateY(0)' },
-        },
+      boxShadow: {
+        notebook: '4px 4px 0px #1c1917',
+        'notebook-sm': '2px 2px 0px #1c1917',
+        'notebook-brown': '4px 4px 0px #78350f',
+        'notebook-lg': '6px 6px 0px #1c1917',
       },
     },
   },

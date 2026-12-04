@@ -1,8 +1,8 @@
 import { createClient } from '@supabase/supabase-js'
 
 // Supabase configuration from environment variables
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
 // Create Supabase client
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
@@ -17,6 +17,32 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
 export const ADMIN_CONFIG = {
   uid: import.meta.env.VITE_ADMIN_UID
 }
+
+const isMissingColumnError = (error) => {
+  if (!error) return false
+  const code = String(error.code || '')
+  const msg = String(error.message || '')
+  return (
+    code === 'PGRST204' ||
+    code === '42703' ||
+    msg.includes('Could not find the') ||
+    msg.includes('column')
+  )
+}
+
+const pickLegacyProjectFields = (project) => ({
+  title: project.title,
+  description: project.description,
+  tech_stack: project.tech_stack,
+  link: project.link,
+  image_url: project.image_url
+})
+
+const pickLegacySkillFields = (skill) => ({
+  name: skill.name,
+  level: skill.level,
+  icon_url: skill.icon_url
+})
 
 // Storage helpers
 export const storage = {
@@ -111,8 +137,17 @@ export const db = {
         .insert([project])
         .select()
         .single()
-      
-      return { data, error }
+
+      if (error && isMissingColumnError(error)) {
+        const legacyRes = await supabase
+          .from('projects')
+          .insert([pickLegacyProjectFields(project)])
+          .select()
+          .single()
+        return { ...legacyRes, schemaPartial: !legacyRes.error }
+      }
+
+      return { data, error, schemaPartial: false }
     },
 
     update: async (id, updates) => {
@@ -122,8 +157,18 @@ export const db = {
         .eq('id', id)
         .select()
         .single()
-      
-      return { data, error }
+
+      if (error && isMissingColumnError(error)) {
+        const legacyRes = await supabase
+          .from('projects')
+          .update(pickLegacyProjectFields(updates))
+          .eq('id', id)
+          .select()
+          .single()
+        return { ...legacyRes, schemaPartial: !legacyRes.error }
+      }
+
+      return { data, error, schemaPartial: false }
     },
 
     delete: async (id) => {
@@ -163,8 +208,17 @@ export const db = {
         .insert([skill])
         .select()
         .single()
-      
-      return { data, error }
+
+      if (error && isMissingColumnError(error)) {
+        const legacyRes = await supabase
+          .from('skills')
+          .insert([pickLegacySkillFields(skill)])
+          .select()
+          .single()
+        return { ...legacyRes, schemaPartial: !legacyRes.error }
+      }
+
+      return { data, error, schemaPartial: false }
     },
 
     update: async (id, updates) => {
@@ -174,8 +228,18 @@ export const db = {
         .eq('id', id)
         .select()
         .single()
-      
-      return { data, error }
+
+      if (error && isMissingColumnError(error)) {
+        const legacyRes = await supabase
+          .from('skills')
+          .update(pickLegacySkillFields(updates))
+          .eq('id', id)
+          .select()
+          .single()
+        return { ...legacyRes, schemaPartial: !legacyRes.error }
+      }
+
+      return { data, error, schemaPartial: false }
     },
 
     delete: async (id) => {
@@ -309,12 +373,14 @@ export const auth = {
   }
 }
 
+let channelCounter = 0
+
 // Real-time subscriptions
 export const realtime = {
   // Subscribe to projects changes
   subscribeToProjects: (callback) => {
     return supabase
-      .channel('projects-changes')
+      .channel(`projects-changes-${++channelCounter}`)
       .on('postgres_changes', 
         { event: '*', schema: 'public', table: 'projects' },
         callback
@@ -325,7 +391,7 @@ export const realtime = {
   // Subscribe to skills changes
   subscribeToSkills: (callback) => {
     return supabase
-      .channel('skills-changes')
+      .channel(`skills-changes-${++channelCounter}`)
       .on('postgres_changes',
         { event: '*', schema: 'public', table: 'skills' },
         callback
@@ -336,7 +402,7 @@ export const realtime = {
   // Subscribe to contact messages
   subscribeToContactMessages: (callback) => {
     return supabase
-      .channel('contact-messages-changes')
+      .channel(`contact-messages-changes-${++channelCounter}`)
       .on('postgres_changes',
         { event: '*', schema: 'public', table: 'contact_messages' },
         callback

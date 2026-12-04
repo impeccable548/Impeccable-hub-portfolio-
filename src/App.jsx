@@ -1,57 +1,65 @@
-import React, { useState } from 'react'
-import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import Projects from './components/Projects'
-import Skills from './components/Skills'
-import Contact from './components/Contact'
-import Footer from './components/Footer'
-import AdminPanel from './components/AdminPanel'
-import { useScroll } from './hooks'
+import { useState } from 'react'
+import { MotionConfig } from 'framer-motion'
+import {
+  Navbar,
+  ProfileBubble,
+  Hero,
+  CurrentStatus,
+  Projects,
+  ProcessSection,
+  LabSection,
+  Skills,
+  AboutSection,
+  ThisSiteIsSoftware,
+  Contact,
+  Footer,
+  AdminPanel,
+} from './components'
+import { HandDrawnDivider } from './components/NotebookUI'
 
 function App() {
   const [showAdminPanel, setShowAdminPanel] = useState(false)
-  const { scrollToElement } = useScroll()
-
-  const handleAdminClick = () => {
-    setShowAdminPanel(true)
-  }
-
-  const handleContactClick = () => {
-    scrollToElement('contact')
-  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100">
-      {/* Navbar */}
-      <Navbar 
-        onAdminClick={handleAdminClick}
-        onContactClick={handleContactClick}
-      />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen notebook-grid text-ink flex flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:text-paper focus:px-4 focus:py-2 focus:rounded"
+        >
+          Skip to main content
+        </a>
 
-      {/* Main Content */}
-      <main>
-        {/* Hero Section */}
-        <Hero />
+        <Navbar onAdminClick={() => setShowAdminPanel(true)} />
 
-        {/* Projects Section */}
-        <Projects />
+        <main id="main-content" className="flex-1">
+          <Hero />
+          <CurrentStatus />
+          <HandDrawnDivider />
+          <Projects />
+          <HandDrawnDivider />
+          <ProcessSection />
+          <HandDrawnDivider />
+          <LabSection />
+          <HandDrawnDivider />
+          <Skills />
+          <HandDrawnDivider />
+          <AboutSection />
+          <ThisSiteIsSoftware />
+          <HandDrawnDivider />
+          <Contact />
+        </main>
 
-        {/* Skills Section */}
-        <Skills />
+        <Footer />
 
-        {/* Contact Section */}
-        <Contact />
-      </main>
+        <ProfileBubble />
 
-      {/* Footer */}
-      <Footer />
-
-      {/* Admin Panel (Modal) */}
-      <AdminPanel 
-        isOpen={showAdminPanel}
-        onClose={() => setShowAdminPanel(false)}
-      />
-    </div>
+        <AdminPanel
+          isOpen={showAdminPanel}
+          onClose={() => setShowAdminPanel(false)}
+        />
+      </div>
+    </MotionConfig>
   )
 }
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { db, realtime, handleSupabaseError } from '../lib/supabase'
 import toast from 'react-hot-toast'
 
@@ -9,7 +9,7 @@ export const useContact = () => {
   const [submitting, setSubmitting] = useState(false)
 
   // Fetch all contact messages (admin only)
-  const fetchMessages = async () => {
+  const fetchMessages = useCallback(async () => {
     try {
       setLoading(true)
       const { data, error } = await db.contactMessages.getAll()
@@ -25,7 +25,7 @@ export const useContact = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
   // Submit contact form
   const submitMessage = async (messageData) => {

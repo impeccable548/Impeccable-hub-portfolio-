@@ -1,204 +1,238 @@
-import React, { useRef } from 'react'
-import { motion, useInView } from 'framer-motion'
-import { ExternalLink, Loader } from 'lucide-react'
+import { useState } from 'react'
+import { motion } from 'framer-motion'
+import { ExternalLink, Github, Loader, Code2 } from 'lucide-react'
 import { useProjects } from '../hooks'
+import { SectionHeader, StatusBadge, TechTag } from './NotebookUI'
 
 const Projects = () => {
-  const { projects, loading } = useProjects()
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: "-100px" })
-
-  // Animation variants
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2
-      }
-    }
-  }
-
-  const itemVariants = {
-    hidden: { 
-      opacity: 0, 
-      y: 50,
-      scale: 0.9
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 12
-      }
-    }
-  }
+  const { featuredProjects, selectedProjects, loading } = useProjects()
 
   if (loading) {
     return (
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-amber-100 to-orange-100">
-        <div className="max-w-7xl mx-auto text-center">
-          <Loader className="w-12 h-12 text-amber-900 animate-spin mx-auto" />
-          <p className="mt-4 text-amber-900 font-semibold">Loading projects...</p>
+      <section id="work" className="py-16 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto notebook-card rounded-xl p-10 text-center">
+          <Loader className="w-8 h-8 text-amber-800 animate-spin mx-auto" aria-hidden="true" />
+          <p className="mt-3 mono-label text-sm text-ink-muted">
+            Loading projects from Supabase...
+          </p>
         </div>
       </section>
     )
   }
 
-  return (
-    <section 
-      ref={ref}
-      id="projects"
-      className="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-amber-100 to-orange-100"
-    >
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -50 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12 sm:mb-16 bg-white/80 backdrop-blur-sm rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-700 max-w-4xl mx-auto"
-        >
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-amber-900 mb-4 comic-font">
-            Featured Projects 🚀
-          </h2>
-          <p className="text-lg sm:text-xl text-amber-900 font-semibold">
-            Check out some of my recent work and live projects
-          </p>
-        </motion.div>
+  const hasFeatured = featuredProjects.length > 0
+  const hasSelected = selectedProjects.length > 0
 
-        {/* Projects Grid */}
-        {projects.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-center py-12"
-          >
-            <p className="text-xl text-amber-800">No projects yet. Check back soon!</p>
-          </motion.div>
+  return (
+    <section
+      id="work"
+      aria-labelledby="work-heading"
+      className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8"
+    >
+      <div className="max-w-6xl mx-auto">
+        <SectionHeader
+          index="01"
+          label="WORK"
+          title={<span id="work-heading">Selected Work</span>}
+          subtitle="Practical applications built to solve real problems and sharpen full-stack implementation across UI, APIs, and data."
+          annotation="Supabase-backed"
+        />
+
+        {!hasFeatured && !hasSelected ? (
+          <div className="notebook-card rounded-xl p-8 text-center">
+            <p className="mono-label text-sm text-ink-muted">
+              No projects published yet. Add entries from the CMS panel.
+            </p>
+          </div>
         ) : (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
-          >
-            {projects.map((project) => (
-              <ProjectCard 
-                key={project.id} 
-                project={project}
-                variants={itemVariants}
-              />
-            ))}
-          </motion.div>
+          <div className="space-y-10">
+            {/* Featured tier (rendered with higher visual weight when present) */}
+            {hasFeatured && (
+              <div>
+                <div className="flex items-center gap-2 mb-4">
+                  <span className="mono-label text-xs font-bold uppercase text-amber-900 bg-paper-tint px-2.5 py-1 border border-ink/40 rounded-sm">
+                    Featured Work
+                  </span>
+                </div>
+                <div className="space-y-6">
+                  {featuredProjects.map((project, index) => (
+                    <ProjectCard
+                      key={project.id}
+                      project={project}
+                      index={index}
+                      featured
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Selected Work tier */}
+            {hasSelected && (
+              <div>
+                {hasFeatured && (
+                  <div className="flex items-center gap-2 mb-4">
+                    <span className="mono-label text-xs font-bold uppercase text-ink-muted bg-paper-soft px-2.5 py-1 border border-ink/30 rounded-sm">
+                      Selected Builds
+                    </span>
+                  </div>
+                )}
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {selectedProjects.map((project, index) => (
+                    <ProjectCard
+                      key={project.id}
+                      project={project}
+                      index={index + featuredProjects.length}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </section>
   )
 }
 
-// Individual Project Card Component
-const ProjectCard = ({ project, variants }) => {
-  const [imageError, setImageError] = React.useState(false)
+const ProjectCard = ({ project, index, featured = false }) => {
+  const [imageError, setImageError] = useState(false)
+  const cardNumber = String(index + 1).padStart(2, '0')
+  const techStack = Array.isArray(project.tech_stack) ? project.tech_stack : []
 
   return (
-    <motion.div
-      variants={variants}
-      whileHover={{ 
-        y: -10,
-        transition: { duration: 0.3 }
-      }}
-      className="relative bg-white rounded-2xl shadow-xl overflow-hidden border-4 border-amber-700 group cursor-pointer"
+    <motion.article
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: 0.35, delay: Math.min(index * 0.06, 0.25) }}
+      className={`notebook-card notebook-card-interactive rounded-xl overflow-hidden flex flex-col ${
+        featured ? 'lg:grid lg:grid-cols-12' : ''
+      }`}
     >
-      {/* Project Image */}
-      {project.image_url && !imageError ? (
-        <div className="relative h-48 sm:h-56 overflow-hidden bg-amber-100">
-          <motion.img
+      {/* Thumbnail / Fallback */}
+      <div
+        className={`relative bg-paper-soft border-b-2 border-ink overflow-hidden ${
+          featured ? 'lg:col-span-5 lg:border-b-0 lg:border-r-2 min-h-[220px]' : 'h-48'
+        }`}
+      >
+        {project.image_url && !imageError ? (
+          <img
             src={project.image_url}
-            alt={project.title}
+            alt={`${project.title} preview`}
+            loading="lazy"
             onError={() => setImageError(true)}
-            whileHover={{ scale: 1.1 }}
-            transition={{ duration: 0.3 }}
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-amber-900/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-        </div>
-      ) : (
-        <div className="h-48 sm:h-56 bg-gradient-to-br from-amber-200 to-orange-200 flex items-center justify-center">
-          <span className="text-6xl sm:text-7xl">
-            {project.icon || '🚀'}
-          </span>
-        </div>
-      )}
-
-      {/* Project Content */}
-      <div className="p-6">
-        {/* Project Icon (if no image) */}
-        {!project.image_url && project.icon && (
-          <motion.div
-            animate={{ 
-              rotate: [0, 10, -10, 0],
-              scale: [1, 1.1, 1]
-            }}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-            className="text-5xl sm:text-6xl mb-4"
-          >
-            {project.icon}
-          </motion.div>
-        )}
-
-        {/* Project Title */}
-        <h3 className="text-xl sm:text-2xl font-bold text-amber-900 mb-3 line-clamp-2">
-          {project.title}
-        </h3>
-
-        {/* Project Description */}
-        <p className="text-gray-700 mb-4 line-clamp-3 text-sm sm:text-base">
-          {project.description}
-        </p>
-
-        {/* Tech Stack */}
-        {project.tech_stack && project.tech_stack.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-4">
-            {project.tech_stack.map((tech, index) => (
-              <motion.span
-                key={index}
-                initial={{ opacity: 1, scale: 1 }}
-                whileHover={{ scale: 1.1 }}
-                className="text-xs sm:text-sm text-amber-700 font-semibold bg-amber-100 px-3 py-1 rounded-full"
-              >
-                {tech}
-              </motion.span>
-            ))}
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center notebook-lined">
+            <Code2 className="w-9 h-9 text-amber-800 mb-2" aria-hidden="true" />
+            <span className="mono-label text-xs text-ink-faint">
+              {project.title}
+            </span>
           </div>
         )}
 
-        {/* Live Demo Link */}
-        {project.link && (
-          <motion.a
-            href={project.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="inline-flex items-center gap-2 text-white bg-amber-700 hover:bg-amber-800 px-4 py-2 rounded-lg font-semibold transition-colors text-sm sm:text-base shadow-lg"
-          >
-            View Live Demo 
-            <ExternalLink className="w-4 h-4" />
-          </motion.a>
-        )}
+        <div className="absolute top-3 left-3 bg-paper-card/95 border border-ink px-2 py-0.5 rounded-sm">
+          <span className="mono-label text-[11px] font-bold text-ink">
+            {cardNumber} / PROJECT
+          </span>
+        </div>
       </div>
 
-      {/* Decorative Corner */}
-      <div className="absolute top-0 right-0 w-16 h-16 bg-amber-600 rounded-bl-full opacity-20" />
-    </motion.div>
+      {/* Card Body */}
+      <div className={`p-5 sm:p-6 flex flex-col flex-1 ${featured ? 'lg:col-span-7' : ''}`}>
+        <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
+          <h3 className="heading-font text-xl sm:text-2xl font-bold text-ink">
+            {project.title}
+          </h3>
+          <div className="flex items-center gap-2">
+            {project.year && (
+              <span className="mono-label text-[11px] text-ink-faint">{project.year}</span>
+            )}
+            <StatusBadge status={project.status} />
+          </div>
+        </div>
+
+        <p className="text-sm text-ink-muted leading-relaxed mb-4">
+          {project.description}
+        </p>
+
+        {/* Engineering Notes (only rendered when available) */}
+        {(project.problem || project.approach || project.architecture) && (
+          <dl className="space-y-2.5 mb-4 pt-3 border-t border-ink/15 text-xs sm:text-sm">
+            {project.problem && (
+              <div>
+                <dt className="mono-label text-[10px] font-bold text-amber-900 uppercase">
+                  PROBLEM
+                </dt>
+                <dd className="text-ink-muted mt-0.5 leading-snug">{project.problem}</dd>
+              </div>
+            )}
+            {project.approach && (
+              <div>
+                <dt className="mono-label text-[10px] font-bold text-amber-900 uppercase">
+                  BUILD
+                </dt>
+                <dd className="text-ink-muted mt-0.5 leading-snug">{project.approach}</dd>
+              </div>
+            )}
+            {project.architecture && (
+              <div>
+                <dt className="mono-label text-[10px] font-bold text-notebook-blue uppercase">
+                  ARCHITECTURE
+                </dt>
+                <dd className="mono-label text-[11px] text-ink bg-paper-soft border border-ink/20 rounded px-2.5 py-1.5 mt-1 leading-relaxed">
+                  {project.architecture}
+                </dd>
+              </div>
+            )}
+          </dl>
+        )}
+
+        {/* Stack */}
+        {techStack.length > 0 && (
+          <div className="mb-5">
+            <span className="mono-label text-[10px] font-bold text-ink-faint uppercase block mb-1.5">
+              STACK
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {techStack.map((tech, idx) => (
+                <TechTag key={idx}>{tech}</TechTag>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Actions */}
+        {(project.link || project.github_url) && (
+          <div className="mt-auto pt-3 border-t border-ink/15 flex flex-wrap gap-2.5">
+            {project.link && (
+              <a
+                href={project.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mono-label text-xs font-semibold bg-ink hover:bg-amber-900 text-paper px-3.5 py-2 rounded inline-flex items-center gap-1.5 transition-colors"
+              >
+                <span>VIEW PROJECT</span>
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            )}
+            {project.github_url && (
+              <a
+                href={project.github_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mono-label text-xs font-semibold bg-paper-tint hover:bg-amber-200 text-ink border border-ink px-3.5 py-2 rounded inline-flex items-center gap-1.5 transition-colors"
+              >
+                <Github className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>VIEW SOURCE</span>
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </motion.article>
   )
 }
 

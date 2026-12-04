@@ -1,264 +1,270 @@
-import React, { useState, useRef } from 'react'
-import { motion, useInView } from 'framer-motion'
-import { Send, Mail, MessageCircle, CheckCircle, Loader, MapPin, Phone } from 'lucide-react'
+import { useState } from 'react'
+import { motion } from 'framer-motion'
+import { Send, Mail, MessageCircle, CheckCircle, Loader, Github, Twitter } from 'lucide-react'
 import { useContact } from '../hooks'
+import { SectionHeader } from './NotebookUI'
 
 const Contact = () => {
   const { submitMessage, submitting } = useContact()
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: "-100px" })
-  
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    message: ''
+    message: '',
   })
+  const [honeypot, setHoneypot] = useState('')
   const [formSuccess, setFormSuccess] = useState(false)
 
-  // Get credentials from environment
-  const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER
-  const email = import.meta.env.VITE_EMAIL
+  const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER || '2348069711972'
+  const envEmail = import.meta.env.VITE_EMAIL
+  const email =
+    envEmail && envEmail !== 'igheleraro2@gmail.com'
+      ? envEmail
+      : 'impeccable.devv@gmail.com'
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    })
+    setFormData((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }))
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    
-    const { data, error } = await submitMessage(formData)
-    
+
+    // Simple bot honeypot guard
+    if (honeypot.trim() !== '') {
+      setFormSuccess(true)
+      setFormData({ name: '', email: '', message: '' })
+      return
+    }
+
+    const { error } = await submitMessage(formData)
+
     if (!error) {
       setFormSuccess(true)
       setFormData({ name: '', email: '', message: '' })
-      
-      // Reset success message after 5 seconds
-      setTimeout(() => {
-        setFormSuccess(false)
-      }, 5000)
+      setTimeout(() => setFormSuccess(false), 5000)
     }
   }
 
   return (
-    <section 
-      ref={ref}
+    <section
       id="contact"
-      className="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-orange-100 to-amber-100"
+      aria-labelledby="contact-heading"
+      className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8"
     >
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -50 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12 sm:mb-16"
-        >
-          <motion.h2
-            animate={isInView ? {
-              scale: [1, 1.05, 1],
-            } : {}}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-            className="text-4xl sm:text-5xl lg:text-6xl font-bold text-amber-900 mb-4 comic-font"
-          >
-            Get In Touch 📬
-          </motion.h2>
-          <p className="text-lg sm:text-xl text-amber-800 max-w-2xl mx-auto">
-            Have a project in mind? Let's work together and build something amazing!
-          </p>
-        </motion.div>
+      <div className="max-w-6xl mx-auto">
+        <SectionHeader
+          index="06"
+          label="CONTACT"
+          title={<span id="contact-heading">Got something worth building?</span>}
+          subtitle="I'm interested in interesting problems, useful products, collaborations and ambitious experiments."
+          annotation="Direct & Supabase-backed"
+        />
 
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 max-w-6xl mx-auto">
+        <div className="grid lg:grid-cols-12 gap-8 items-start">
           {/* Contact Form */}
           <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.2 }}
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: 0.35 }}
+            className="lg:col-span-7 notebook-card rounded-xl p-6 sm:p-8"
           >
-            <div className="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 border-4 border-amber-700">
-              <h3 className="text-2xl sm:text-3xl font-bold text-amber-900 mb-6 flex items-center gap-2">
-                <Mail className="w-6 h-6 sm:w-7 sm:h-7" />
-                Send a Message
-              </h3>
+            <h3 className="heading-font text-xl sm:text-2xl font-bold text-ink mb-5">
+              Send a message
+            </h3>
 
-              {formSuccess && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="mb-6 p-4 bg-green-100 border-2 border-green-400 rounded-lg flex items-center gap-3 text-green-700"
-                >
-                  <CheckCircle className="w-5 h-5 flex-shrink-0" />
-                  <p className="font-semibold text-sm sm:text-base">
-                    Message sent successfully! I'll get back to you soon. 🎉
-                  </p>
-                </motion.div>
-              )}
-
-              <div className="space-y-5">
-                {/* Name Field */}
-                <div>
-                  <label className="block text-amber-900 font-bold mb-2 text-sm sm:text-base">
-                    Your Name *
-                  </label>
-                  <motion.input
-                    whileFocus={{ scale: 1.02 }}
-                    type="text"
-                    name="name"
-                    required
-                    value={formData.name}
-                    onChange={handleChange}
-                    placeholder="John Doe"
-                    className="w-full px-4 py-3 border-2 border-amber-300 rounded-lg focus:border-amber-600 focus:outline-none transition-colors text-gray-800"
-                  />
-                </div>
-
-                {/* Email Field */}
-                <div>
-                  <label className="block text-amber-900 font-bold mb-2 text-sm sm:text-base">
-                    Your Email *
-                  </label>
-                  <motion.input
-                    whileFocus={{ scale: 1.02 }}
-                    type="email"
-                    name="email"
-                    required
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="john@example.com"
-                    className="w-full px-4 py-3 border-2 border-amber-300 rounded-lg focus:border-amber-600 focus:outline-none transition-colors text-gray-800"
-                  />
-                </div>
-
-                {/* Message Field */}
-                <div>
-                  <label className="block text-amber-900 font-bold mb-2 text-sm sm:text-base">
-                    Your Message *
-                  </label>
-                  <motion.textarea
-                    whileFocus={{ scale: 1.02 }}
-                    name="message"
-                    required
-                    value={formData.message}
-                    onChange={handleChange}
-                    rows={5}
-                    placeholder="Tell me about your project..."
-                    className="w-full px-4 py-3 border-2 border-amber-300 rounded-lg focus:border-amber-600 focus:outline-none resize-none transition-colors text-gray-800"
-                  />
-                </div>
-
-                {/* Submit Button */}
-                <motion.button
-                  onClick={handleSubmit}
-                  disabled={submitting}
-                  whileHover={{ scale: submitting ? 1 : 1.05 }}
-                  whileTap={{ scale: submitting ? 1 : 0.95 }}
-                  className="w-full bg-amber-600 hover:bg-amber-700 disabled:bg-amber-400 text-white py-4 rounded-lg font-bold flex items-center justify-center gap-2 transition-all shadow-lg text-base sm:text-lg"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader className="w-5 h-5 animate-spin" />
-                      Sending...
-                    </>
-                  ) : (
-                    <>
-                      <Send className="w-5 h-5" />
-                      Send Message
-                    </>
-                  )}
-                </motion.button>
+            {formSuccess && (
+              <div
+                role="status"
+                className="mb-6 p-4 bg-emerald-50 border-2 border-notebook-green rounded-lg flex items-center gap-3 text-notebook-green"
+              >
+                <CheckCircle className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+                <p className="font-semibold text-sm sm:text-base">
+                  Message sent. I&apos;ll get back to you soon.
+                </p>
               </div>
-            </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Hidden honeypot field */}
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="contact-company">Company</label>
+                <input
+                  id="contact-company"
+                  type="text"
+                  name="company"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-name"
+                  className="block mono-label text-xs font-bold text-ink uppercase mb-1.5"
+                >
+                  Your Name *
+                </label>
+                <input
+                  id="contact-name"
+                  type="text"
+                  name="name"
+                  required
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="Ada Lovelace"
+                  className="w-full px-4 py-2.5 bg-paper border-2 border-ink/40 focus:border-ink rounded-lg text-ink text-sm sm:text-base transition-colors"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-email"
+                  className="block mono-label text-xs font-bold text-ink uppercase mb-1.5"
+                >
+                  Your Email *
+                </label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  name="email"
+                  required
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="you@domain.com"
+                  className="w-full px-4 py-2.5 bg-paper border-2 border-ink/40 focus:border-ink rounded-lg text-ink text-sm sm:text-base transition-colors"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-message"
+                  className="block mono-label text-xs font-bold text-ink uppercase mb-1.5"
+                >
+                  Message *
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  required
+                  rows={5}
+                  value={formData.message}
+                  onChange={handleChange}
+                  placeholder="Tell me what you're building or exploring..."
+                  className="w-full px-4 py-2.5 bg-paper border-2 border-ink/40 focus:border-ink rounded-lg text-ink text-sm sm:text-base resize-none transition-colors"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full bg-ink hover:bg-amber-900 disabled:bg-ink/50 text-paper py-3.5 px-6 rounded-lg font-semibold text-sm sm:text-base inline-flex items-center justify-center gap-2 border-2 border-ink shadow-notebook-sm transition-colors"
+              >
+                {submitting ? (
+                  <>
+                    <Loader className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    <span>Sending...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4" aria-hidden="true" />
+                    <span>Let&apos;s build something real.</span>
+                  </>
+                )}
+              </button>
+            </form>
           </motion.div>
 
-          {/* Contact Info & Quick Links */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="space-y-6"
+          {/* Direct Channels */}
+          <motion.aside
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: 0.35, delay: 0.08 }}
+            aria-label="Direct contact channels"
+            className="lg:col-span-5 space-y-4"
           >
-            {/* Quick Contact Cards */}
-            <div className="space-y-4">
-              {/* WhatsApp */}
-              <motion.a
+            <div className="bg-paper-card border-2 border-ink rounded-xl p-6 shadow-notebook-sm space-y-3">
+              <span className="mono-label text-xs font-bold text-amber-900 uppercase block">
+                DIRECT CHANNELS
+              </span>
+
+              <a
+                href={`mailto:${email}`}
+                className="flex items-center justify-between p-3.5 rounded-lg bg-paper-soft hover:bg-paper-tint border border-ink/30 transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Mail className="w-5 h-5 text-amber-900 flex-shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="mono-label text-xs font-bold text-ink">EMAIL</p>
+                    <p className="text-xs sm:text-sm text-ink-muted truncate">{email}</p>
+                  </div>
+                </div>
+                <span className="mono-label text-xs text-ink-faint" aria-hidden="true">
+                  →
+                </span>
+              </a>
+
+              <a
                 href={`https://wa.me/${whatsappNumber}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                whileHover={{ scale: 1.05, x: 10 }}
-                whileTap={{ scale: 0.95 }}
-                className="block bg-green-500 hover:bg-green-600 text-white p-6 rounded-2xl shadow-xl transition-all border-4 border-green-700"
+                className="flex items-center justify-between p-3.5 rounded-lg bg-paper-soft hover:bg-paper-tint border border-ink/30 transition-colors"
               >
-                <div className="flex items-center gap-4">
-                  <MessageCircle className="w-10 h-10 sm:w-12 sm:h-12" />
+                <div className="flex items-center gap-3">
+                  <MessageCircle className="w-5 h-5 text-notebook-green flex-shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="font-bold text-lg sm:text-xl mb-1">WhatsApp</p>
-                    <p className="text-sm sm:text-base opacity-90">Chat with me instantly</p>
-                    <p className="text-xs sm:text-sm mt-1 font-mono">{whatsappNumber}</p>
+                    <p className="mono-label text-xs font-bold text-ink">WHATSAPP</p>
+                    <p className="text-xs sm:text-sm text-ink-muted">Direct chat</p>
                   </div>
                 </div>
-              </motion.a>
+                <span className="mono-label text-xs text-ink-faint" aria-hidden="true">
+                  →
+                </span>
+              </a>
 
-              {/* Email */}
-              <motion.a
-                href={`mailto:${email}`}
-                whileHover={{ scale: 1.05, x: 10 }}
-                whileTap={{ scale: 0.95 }}
-                className="block bg-amber-600 hover:bg-amber-700 text-white p-6 rounded-2xl shadow-xl transition-all border-4 border-amber-800"
+              <a
+                href="https://github.com/impeccable548"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between p-3.5 rounded-lg bg-paper-soft hover:bg-paper-tint border border-ink/30 transition-colors"
               >
-                <div className="flex items-center gap-4">
-                  <Mail className="w-10 h-10 sm:w-12 sm:h-12" />
+                <div className="flex items-center gap-3">
+                  <Github className="w-5 h-5 text-ink flex-shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="font-bold text-lg sm:text-xl mb-1">Email</p>
-                    <p className="text-sm sm:text-base opacity-90">Send me an email</p>
-                    <p className="text-xs sm:text-sm mt-1 break-all">{email}</p>
+                    <p className="mono-label text-xs font-bold text-ink">GITHUB</p>
+                    <p className="text-xs sm:text-sm text-ink-muted">@impeccable548</p>
                   </div>
                 </div>
-              </motion.a>
+                <span className="mono-label text-xs text-ink-faint" aria-hidden="true">
+                  →
+                </span>
+              </a>
 
-              {/* Location */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.6, delay: 0.6 }}
-                className="bg-white p-6 rounded-2xl shadow-xl border-4 border-amber-700"
+              <a
+                href="https://x.com/impeccable_477"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between p-3.5 rounded-lg bg-paper-soft hover:bg-paper-tint border border-ink/30 transition-colors"
               >
-                <div className="flex items-center gap-4 text-amber-900">
-                  <MapPin className="w-10 h-10 sm:w-12 sm:h-12" />
+                <div className="flex items-center gap-3">
+                  <Twitter className="w-5 h-5 text-ink flex-shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="font-bold text-lg sm:text-xl mb-1">Location</p>
-                    <p className="text-sm sm:text-base">Benin City, Nigeria 🇳🇬</p>
-                    <p className="text-xs sm:text-sm text-gray-600 mt-1">Available for remote work worldwide</p>
+                    <p className="mono-label text-xs font-bold text-ink">X (TWITTER)</p>
+                    <p className="text-xs sm:text-sm text-ink-muted">@impeccable_477</p>
                   </div>
                 </div>
-              </motion.div>
+                <span className="mono-label text-xs text-ink-faint" aria-hidden="true">
+                  →
+                </span>
+              </a>
             </div>
-
-            {/* Additional Info Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.8 }}
-              className="bg-gradient-to-br from-amber-600 to-orange-600 text-white p-6 sm:p-8 rounded-2xl shadow-xl border-4 border-amber-800"
-            >
-              <h4 className="text-xl sm:text-2xl font-bold mb-3 comic-font">
-                Let's Build Together! 🚀
-              </h4>
-              <p className="text-sm sm:text-base opacity-90 leading-relaxed">
-                I'm always open to discussing new projects, creative ideas, or opportunities to be part of your vision. Whether it's a startup, SaaS, or Web3 project - let's make it happen!
-              </p>
-              <div className="mt-4 pt-4 border-t-2 border-white/30">
-                <p className="text-xs sm:text-sm font-semibold">⚡ Fast Response Time</p>
-                <p className="text-xs sm:text-sm font-semibold">💼 Professional Service</p>
-                <p className="text-xs sm:text-sm font-semibold">🎯 Results-Driven</p>
-              </div>
-            </motion.div>
-          </motion.div>
+          </motion.aside>
         </div>
       </div>
     </section>
